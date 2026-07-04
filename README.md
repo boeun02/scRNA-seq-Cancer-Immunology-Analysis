@@ -286,6 +286,9 @@ Annotation-based strict subtype 분석은 기존 MajorCluster 이름에 의존�
 - n = 18은 통계적 파워가 제한적이므로 결과는 탐색적 분석으로 해석한다.  
 - Phase 1 cell type annotation은 대분류(T cell / B cell / Macrophage / Cancer cell) 기준이므로 Treg / NK / DC 등 세부 구분은 현재 annotation 수준에서 직접 추출 불가 -> 가능한 대분류 내 비율 비교로 진행하고 세부 분류를 별도 subclustering이 필요함을 명시한다.  
 
+
+
+
 ---
 
 # Methodology
