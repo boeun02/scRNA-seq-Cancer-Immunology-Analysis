@@ -7,6 +7,12 @@ RAW_LOGNORM_H5AD = BASE_DIR / 'GSE127465_human_raw_lognorm.h5ad'
 
 SAVE_DIR = Path('.') / 'dataset'
 HUMAN_H5AD = SAVE_DIR / 'GSE127465_human_final.h5ad'
+MOMDC_CANDIDATE_H5AD = SAVE_DIR / 'GSE127465_momdc_candidate.h5ad'
+REFINED_MACROPHAGE_H5AD = SAVE_DIR / 'GSE127465_macrophage_refined.h5ad'
+MAC_PRIMARY_INPUT_H5AD = SAVE_DIR / 'GSE127465_mac_primary_input.h5ad'
+
+XLSX_DIR = Path('.') / 'docs' / 'refer'
+FIG5B_REFERENCE_XLSX = XLSX_DIR / 'mmc4.xlsx'
 
 MAC_SUB_H5AD = SAVE_DIR / 'GSE127465_mac_subtyped.h5ad'
 MAC_PH2_H5AD = SAVE_DIR / 'GSE127465_mac_phase2a.h5ad'
