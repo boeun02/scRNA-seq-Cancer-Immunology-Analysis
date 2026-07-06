@@ -13,7 +13,7 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 > 
 
 > **Phase 2c**  
-> “TAM-associated state composition의 차이는 샘플 수준의 immune ecosystem과 어떤 관계를 보이는가?”
+> “TAM-associated state composition의 차이는 sample level immune ecosystem과 어떤 관계를 보이는가?”
 > 
 
 > **Phase 3**  
