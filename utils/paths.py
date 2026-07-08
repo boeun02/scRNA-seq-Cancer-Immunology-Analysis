@@ -15,7 +15,7 @@ XLSX_DIR = Path('.') / 'docs' / 'refer'
 FIG5B_REFERENCE_XLSX = XLSX_DIR / 'mmc4.xlsx'
 
 MAC_SUB_H5AD = SAVE_DIR / 'GSE127465_mac_subtyped.h5ad'
-MAC_PH2_H5AD = SAVE_DIR / 'GSE127465_mac_phase2a.h5ad'
+MAC_DEG_H5AD = SAVE_DIR / 'GSE127465_mac_phase2a_deg.h5ad'
 MAC_TME_H5AD = SAVE_DIR / 'GSE127465_mac_phase2a_tme.h5ad'
 
 CSV_DIR = Path('.') / 'dataset' / 'phase2b'
