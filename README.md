@@ -391,9 +391,10 @@ scrna-cancer-immunology/
 |------|----------|------|-------|
 | GEO (NCBI) | GSE127465 | 폐암 tumor-infiltrating immune cells scRNA-seq | Phase 1~2a |
 | GEO (NCBI) | GSE154763 | 8개 암종 골수계 세포 pan-cancer atlas (Set 1) | Phase 2b |
-| GEO (NCBI) | GSE131907 | 폐선암 LUAD (~208k cells) | Phase 2b 예정 |
-| GEO (NCBI) | GSE122960 | 정상 폐 (Healthy lung) | Phase 2b 예정 |
-| TBD | scRNA-seq + Visium paired (폐암 또는 CRC) | spatial transcriptomics + H&E | Phase 3 |
+| GEO (NCBI) | GSE131907 | 폐선암 LUAD (~208k cells) | Phase 2b (optional) |
+| GEO (NCBI) | GSE122960 | 정상 폐 (Healthy lung) | Phase 2b (optional) |
+| ArrayExpress (EBI) | E-MTAB-13530 | NSCLC spatial transcriptomics (10x Visium, 40 sections: tumor 20 / adjacent 16 / healthy 4), H&E 포함 | Phase 3 |
+| ArrayExpress (EBI) | E-MTAB-13526 | NSCLC scRNA-seq (De Zuani et al. 2024, spatial과 matched) | Phase 3 (optional) |
 
 **Phase 3 데이터 선정 기준**  
 - tumor tissue spatial transcriptomics expression matrix 및 spatial coordinate 제공
@@ -417,6 +418,21 @@ scrna-cancer-immunology/
    - ESCA, KIDNEY, LYM, MYE, OV-FTC, PAAD, THCA, UCEC
    - 각각 metadata + normalized_expression 쌍
 3. 압축 풀고 dataset/phase2b 폴더에 위치
+
+## E-MTAB-13530 다운로드 방법
+1. https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-13530 접속
+   (GEO 아님 — EBI ArrayExpress/BioStudies)
+2. 아래 파일 다운로드:
+   - 각 섹션별 Space Ranger output
+     (filtered feature-barcode matrix + spatial/ 좌표·scalefactors·H&E image)
+   - ※ raw FASTQ는 받지 않음 (Space Ranger 재실행용, 불필요)
+3. 압축 풀고 dataset/phase3 폴더에 위치
+
+## E-MTAB-13526 다운로드 방법 (optional, cross-check용)
+1. https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-13526 접속
+2. 아래 파일 다운로드:
+   - scRNA-seq count matrix (De Zuani et al. 2024, spatial과 matched)
+3. 압축 풀고 dataset/phase3_scrna 폴더에 위치
 
 
 ---
