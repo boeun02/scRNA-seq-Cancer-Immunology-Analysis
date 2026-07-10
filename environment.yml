@@ -29,6 +29,7 @@ dependencies:
     - pynndescent
     - session-info2
     - upsetplot
+    - openpyxl
 
 # mac version
 # name: spatial
@@ -69,3 +70,4 @@ dependencies:
 #   # pip only if needed
 #   - pip:
 #       - scikit-misc 
+#       - openpyxl
