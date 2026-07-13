@@ -47,9 +47,76 @@ Phase 2 분석 중 `adata.raw`가 HVG selection 이후 시점에 백업되어, D
 
 ---
 
+## 데이터 분석 결과 (Phase 1a — Broad immune clustering/annotation GSE127465 폐암)
+
+ GSE127465 폐암 데이터의 원 논문을 기반으로 Figure E를 참고하여 Broad immune population marker를 확인하여 clustering을 진행했다.
+ 
+ GSE127465 폐암 데이터 중 26개의 human sample TSV 파일을 AnnData로 병합한 후,
+ QC -> Normalization -> HVG -> PCA -> BatchCorrection -> Clustering -> Annotation 순서로 진행한다.
+
+Clustering 단계에서는 immune markers를 원 논문 Figure E를 기반으로 작성하였다.
+- CD19: B cell
+- CD3E: T cell
+- NCR1: NK cell
+- CSF1R: Mono / Macro / DC
+- CSF3R: Neutrophil
+- LILRA4: pDC
+
+Broad annotation은 Leiden resolution 0.5에서의 coarse cluster를 기준으로 수행하였다. 일부 cluster는 서로 다른 lineage marker signal을 함께 보여 single lineage로 강제 분류하지 않았다. 특히 cluster 3은 CSF1R 중심의 myeloid signal과 일부 CSF3R/LILRA4 signal을 포함하여 Mixed myeloid로, cluster 5는 CD3E와 CSF3R signal을 함께 보여 Mixed T/neutrophil-like로 annotation하였다.
+
+결과로 나온 annotation 이름과 세포 count 수는 다음과 같다.
+
+- T cell: 10773
+- Mixed T/neutrophil-like: 4060
+- B cell: 4591
+- NK cell: 2143
+- Mono/Macro/DC: 4803
+- Mixed myeloid: 4766
+- Neutrophil-like: 7159
+- Unresolved: 6565
+
+Phase 1a에서는 QC / normalization / HVG / PCA / Harmony / UMAP / Leiden 완료 상태로 중간 저장하고, macrophage identity는 Phase 1b에서 정제한다.
+
+ 
+ ---
+ 
+ ## 데이터 분석 결과 (Phase a2 — Macrophage refinement clustering/annotation GSE127465 폐암)
+ 
+ Figure 5B reference profile을 이용해 MoMøDC candidate population을 정제하고 hMac-like population만 선별하여 Phase 2 TAM subtype analysis의 입력 데이터로 저장한다.
+
+ 엑셀 시트를 불러와서 각 state에서 다른 state보다 높은 gene을 extrct한다. 이때 hMac1~9를 유지하고 처음부터 전부 합쳐서 macrophage marker로 만들지 않는다.
+
+ 이후 Phase 2에서 C1QC/SPP1/ISG15 TAM state를 독립적으로 평가하기 위해 broad macrophage refinement signature에서는 핵심 TAM anchor gene을 제외하고 reference score를 전체 cell에 계산한다.
+
+ Figure 5B에서 정의된 human myeloid state signature를 이용하여 각 세포의 monocyte, macrophage 및 monocyte-derived dendritic cell 계열 유사도를 계산한다. 각 계열 내부에는 여러 세부 state가 존재하므로, 세포별로 해당 계열에서 가장 높은 signature score를 대표 점수로 사용하였다.
+
+UMAP 분포와 cluster별 reference score를 함께 확인한 결과, Leiden cluster 1, 2, 3, 13을 Mo/Mφ/DC 계열 후보로 선정하였다.
+
+- Cluster 1: hMono score가 가장 높아 monocyte-like population으로 판단
+- Cluster 2: hMac score가 가장 높아 macrophage-like population으로 판단
+- Cluster 3: hMono score가 높아 monocyte-like population으로 판단
+- Cluster 13: hMono score가 높아 monocyte-like population으로 판단
+
+현재 데이터에서는 뚜렷하게 높은 hMonoDC score를 보이는 cluster가 확인되지 않았으므로, 선정된 cluster는 주로 hMono 및 hMac reference score에 의해 결정되었다.
+
+다만 monocyte와 macrophage는 연속적인 분화 상태를 형성할 수 있으며, signature score만으로 최종 세포 정체성을 확정할 수 없다. 따라서 이 단계에서는 후보 cluster를 넓게 추출하고, 이후 canonical marker expression, cluster marker, DEG 및 필요할 경우 세부 state score를 이용하여 macrophage population을 추가로 선별한다.
+
+is_momdc_candidate에서 True로 체크한 클러스터들만 선택하여 subset을 생성하고 subset 전용 HVG/PCA를 진행하여
+- fig5b_hMono_max_score
+- fig5b_hMonoDC_score
+- fig5b_hMacCyc_score
+를 도출해낸다.
+
+leigden group과 비교하여 Mono_like, Mac_like,MonoDC_like, unresolved 네가지로 나눠 2차로 clustering을 진행한다.
+여기에서 진짜 Macrophage Cluster가 도출된다.
+
+---
+
+
 ## 재현 결과 (Phase 2a — GSE127465 폐암)
 
  논문 Figure 2E와 Figure S3에 제시된 TAM subtype marker expression pattern을 기반으로 C1QC+ TAM, SPP1+ TAM 및 후보(tentative) subtype annotation을 수행하였다.
+ Table 1의 major marker gene 대신 figure s3에 제시 된 상위 marker gene을 사용했다. -> 참고한 논문과 사용한 데이터가 다르기 때문에
 
  Dotplot, gene score, UMAP distribution을 종합적으로 검토한 결과, GSE127465에서도 논문에서 제시된 C1QC-associated 및 SPP1-associated transcriptional program과 유사한 macrophage population이 관찰되었다. 
 Marker expression이 약하거나 core subtype과 UMAP상 인접하지만 독립 cluster로 분리된 경우에는 tentative label로 보존하였으며, 이후 DEG signature overlap을 통해 대표 subtype으로 통합할지 여부를 검토하였다.  
