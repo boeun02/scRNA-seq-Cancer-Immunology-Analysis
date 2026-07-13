@@ -113,7 +113,7 @@ leigden group과 비교하여 Mono_like, Mac_like,MonoDC_like, unresolved 네가
 ---
 
 
-## 재현 결과 (Phase 2a — GSE127465 폐암)
+## 재현 결과 (Phase 2a-1 — GSE127465 폐암)
 
  논문 Figure 2E와 Figure S3에 제시된 TAM subtype marker expression pattern을 기반으로 C1QC+ TAM, SPP1+ TAM, ISG15+ TAM(candidate) 및 C1QC/SPP1 Mixed candidate subtype annotation을 수행하였다.
  Table 1의 major marker gene 대신 figure s3에 제시 된 상위 marker gene을 사용했다. -> 참고한 논문과 사용한 데이터가 다르기 때문에
@@ -131,7 +131,7 @@ Subtype annotation의 검증에는 논문 Supplementary Table S3에 보고된 TA
 > * Supplementary Table S3: TAM subtype-specific DEG signatures
 
 ---
-## 재현 결과 (Phase 2b — GSE127465 폐암)
+## 재현 결과 (Phase 2a-2 — GSE127465 폐암)
 
 ### TAM subtype validation (DEG-A)
 
@@ -213,21 +213,89 @@ DEG-B는 canonical TAM state 간 직접 비교를 수행하여 각 subtype의 �
 
 ---
 
-### Sample-level TAM composition
+## Lung-cancer TME composition analysis (Phase 2a-3 — GSE127465 폐암)
 
-TAM subtype 통합 기준:
-- C1QC+ TAM(tentative)는 DEG 및 gene set score 기준으로 C1QC+ core와 유사한 transcriptional program을 공유하여 C1QC-associated TAM으로 통합하였다.  
-- C1QC/SPP1 mixed-signature TAM은 DEG-C 분석에서 두 transcriptional axis가 혼재하는 별도 population으로 확인되어 독립 카테고리로 유지하였다.  
-- SPP1+ TAM(core)는 독립 유지하였다.  
-- Unresolved는 현재 C1QC/SPP1/ISG15 framework으로 포착되지 않는 cell들로, annotation 오류가 아닌 sample 간 TME 구성의 이질성을 반영한다.
+TME 단계는 TAM subtype별 cell수/rate를 sample 단위로 계산하여 TME에서 C1QC+ TAM과 SPP1+ TAM, ISG15+ TAM의 구성 비율이 sample마다 어떻게 다른지 확인하는 것이다. 
 
-위 4종 기준으로 sample별 TAM composition을 비교하였다. 대부분의 sample에서 C1QC-associated TAM이 가장 높은 비율로 관찰되었으며, sample 간 composition heterogeneity가 확인되었다. 특정 sample(4, 5, 6, 9, 13, 17, 22, 25)에서는 TAM subtype이 전혀 포착되지 않았으며, 전체 TME 구성 분석 결과 해당 sample들이 macrophage-poor TME 환경임을 확인하였다.  
+DEG에서 gene-level analysis를 했다면 TME에서는 cell-level analysis를 진행한다.  
 
+**TAM TME cell 구성 확인**
+| Sample | C1QC-associated TAM | SPP1-associated TAM | ISG15-associated TAM | C1QC/SPP1 mixed-program TAM candidate | FCN1+ monocyte-like / inflammatory myeloid population | Unresolved |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 148 | 164 | 25 | 33 | 53 | 0 |
+| 1 | 161 | 174 | 23 | 41 | 67 | 0 |
+| 2 | 65 | 79 | 6 | 16 | 12 | 0 |
+| 3 | 78 | 98 | 11 | 22 | 22 | 0 |
+| 4 | 0 | 0 | 0 | 0 | 38 | 0 |
+| 5 | 0 | 0 | 0 | 0 | 54 | 0 |
+| 6 | 0 | 1 | 0 | 0 | 80 | 0 |
+| 7 | 3 | 5 | 0 | 0 | 4 | 0 |
+| 8 | 3 | 6 | 0 | 0 | 4 | 0 |
+| 9 | 0 | 1 | 0 | 0 | 63 | 0 |
+| 10 | 72 | 33 | 6 | 2 | 33 | 0 |
+| 11 | 91 | 32 | 8 | 5 | 26 | 0 |
+| 12 | 102 | 45 | 10 | 4 | 34 | 0 |
+| 13 | 0 | 0 | 0 | 0 | 5 | 0 |
+| 14 | 37 | 22 | 21 | 4 | 12 | 0 |
+| 15 | 42 | 21 | 25 | 5 | 18 | 0 |
+| 16 | 39 | 31 | 22 | 7 | 20 | 0 |
+| 17 | 0 | 0 | 0 | 0 | 5 | 0 |
+| 18 | 102 | 69 | 10 | 10 | 66 | 0 |
+| 19 | 117 | 81 | 16 | 15 | 42 | 0 |
+| 20 | 131 | 55 | 20 | 18 | 31 | 0 |
+| 21 | 106 | 43 | 19 | 18 | 8 | 0 |
+| 22 | 0 | 0 | 0 | 0 | 6 | 0 |
+| 23 | 365 | 209 | 19 | 32 | 179 | 0 |
+| 24 | 350 | 189 | 20 | 41 | 150 | 0 |
+| 25 | 0 | 0 | 0 | 0 | 29 | 0 |
+
+**Board TME cell 구성 확인**
+| Sample | B cell | Mixed T/neutrophil-like | Mixed myeloid | Mono/Macro/DC | NK cell | Neutrophil-like | T cell | Unresolved |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 71 | 200 | 374 | 415 | 53 | 74 | 335 | 588 |
+| 1 | 68 | 215 | 374 | 479 | 77 | 101 | 370 | 646 |
+| 2 | 39 | 131 | 166 | 184 | 43 | 118 | 207 | 282 |
+| 3 | 56 | 132 | 199 | 242 | 35 | 105 | 250 | 342 |
+| 4 | 20 | 140 | 231 | 2 | 212 | 630 | 501 | 5 |
+| 5 | 24 | 161 | 318 | 6 | 323 | 733 | 644 | 5 |
+| 6 | 21 | 195 | 316 | 15 | 297 | 756 | 693 | 2 |
+| 7 | 15 | 20 | 22 | 10 | 1 | 9 | 38 | 79 |
+| 8 | 8 | 13 | 12 | 14 | 2 | 8 | 34 | 80 |
+| 9 | 30 | 170 | 230 | 2 | 126 | 2113 | 1076 | 5 |
+| 10 | 900 | 202 | 180 | 139 | 60 | 181 | 582 | 423 |
+| 11 | 994 | 193 | 172 | 167 | 60 | 212 | 631 | 434 |
+| 12 | 957 | 184 | 214 | 183 | 67 | 161 | 549 | 524 |
+| 13 | 16 | 83 | 64 | 0 | 102 | 477 | 232 | 9 |
+| 14 | 55 | 300 | 67 | 100 | 122 | 7 | 648 | 97 |
+| 15 | 45 | 238 | 106 | 108 | 104 | 5 | 589 | 100 |
+| 16 | 45 | 326 | 101 | 129 | 121 | 11 | 727 | 115 |
+| 17 | 1 | 46 | 38 | 0 | 66 | 130 | 102 | 3 |
+| 18 | 158 | 45 | 112 | 268 | 3 | 1 | 166 | 463 |
+| 19 | 377 | 177 | 168 | 279 | 54 | 10 | 445 | 547 |
+| 20 | 325 | 339 | 168 | 269 | 64 | 23 | 732 | 445 |
+| 21 | 264 | 342 | 147 | 206 | 69 | 12 | 704 | 417 |
+| 22 | 11 | 8 | 41 | 0 | 14 | 122 | 85 | 8 |
+| 23 | 45 | 88 | 451 | 807 | 28 | 499 | 163 | 474 |
+| 24 | 43 | 79 | 424 | 779 | 26 | 329 | 129 | 466 |
+| 25 | 3 | 33 | 71 | 0 | 14 | 332 | 141 | 6 |
+
+Broad celltype composition과 TAM celltype composition을 함께 비교한 결과,  
+Sample 0–3, 10–12, 18–24에서는 전체 TME 내에서 Mo/Mac/DC 또는 mixed myeloid compartment가 일정 수준 이상 관찰되었으며 macrophage/TAM subset 내부에서도 C1QC-associated TAM, SPP1-associated TAM, ISG15-associated TAM 등 canonical TAM subtype이 함께 확인되었다.
+
+반면 sample 4, 5, 6, 9, 13, 17, 22, 25에서는 broad cell type composition상 Neutrophil-like 또는 mixed myeloid/T-neutrophil-like compartment가 상대적으로 두드러졌고, TAM subtype composition에서는 canonical C1QC/SPP1/ISG15-associated TAM이 거의 관찰되지 않았다. 이들 sample에서 검출된 macrophage/myeloid subset은 대부분 FCN1+ monocyte-like / inflammatory myeloid population으로 구성되었다.
+
+<phase 2a-3 tme broad celltype bar plot 첨부>
 ![Phase2a TAM Composition](docs/figures/phase2a_tam_composition.png)
+해당 bar plot을 통해 알 수 있는 점은 단순히 C1QC가 많다는 것이 아닌, 같은 폐암 환자라도 TME 구성 자체가 매우 다르다는 것이다.
+이는 폐암 환자 간의 면역 미세환경의 높은 heterogeneity를 시사한다.
+
+**>>phase 2-a3 tme composition에 tam stacked bar plot 부분 코드 커밋 안됐다 확인하고 수정 후 readme 추가<<**
 
 ---
 
 ### Key observations
+
+**>> 마찬가지로 추가 후 수정 <<**
 
 - C1QC-associated TAM은 대부분의 sample에서 가장 높은 비율(28~44%)로 관찰되었으며, GSE127465 폐암 데이터에서 dominant한 TAM state임을 확인하였다.  
 - SPP1+ TAM은 전체적으로 낮은 비율(7~15%)로 sample 간 편차가 적었다.  
@@ -241,7 +309,7 @@ TAM subtype 통합 기준:
 
 ---
 
-## 다암종 확장 분석 (Phase 2b — GSE154763, 8개 암종)
+## Pan-cancer TAM subtype validation (Phase 2b — GSE154763, 8개 암종)
 
  GSE154763은 이미 myeloid cell subset과 MajorCluster annotation이 제공된 pan-cancer datset이다.
 따라서 본 단계에서는 raw count 기반 QC, normalization, clustering을 새로 수행하지 않고, 제공된 normalized expression matrix와 cell type annotation을 활용하였다.
@@ -351,21 +419,71 @@ Annotation-based strict subtype 분석은 기존 MajorCluster 이름에 의존�
 
 ## Phase 2c. Sample-level Immune Ecosystem Analysis
 
-이 노트북의 목적은 C1QC-associated TAM이 우세한 샘플과 SPP1-associated TAM이 우세한 샘플은 T cell,Treg, DC 등 다른 면역세포 구성에서 체계적인 차이를 보이는지를 확인하는 것이다.  
-
-본 분석은 필요한 이유는 다음과 같다.  
-
-- Phase 2a~2b는 TAM subtype 자체의 annotation과 pan-cancer 분포를 보였다.  
-- Phase 2c는 TAM state 차이가 샘플 수준의 immune ecosystem과 어떻게 연결되는가로 질문을 한 단계 올린다.  
-- 이 분석이 있어야 Phase 3의 spatial co-localization 질문으로 자연스럽게 이어질 수 있다.  
+ 해당 단계의 목적은 sample별 TAM subtype composition 차이가 전체 TME immune cell composition과 어떻게 연결되는지를 확인하는 것이다.
+ 그리고 두가지의 데이터를 모두 사용한다.
+ - Phase 1 전체 Broard celltype annotation
+ - Phase 2a Macrophage subset+ tam_subtype_final
 
 ### 분석 한계 (사전 명시)
-- GSE127465 유효 샘플: 전체 26개 중 Unresolved 100% 샘플(8개) 제외 -> 최대 n=18  
-- n = 18은 통계적 파워가 제한적이므로 결과는 탐색적 분석으로 해석한다.  
-- Phase 1 cell type annotation은 대분류(T cell / B cell / Macrophage / Cancer cell) 기준이므로 Treg / NK / DC 등 세부 구분은 현재 annotation 수준에서 직접 추출 불가 -> 가능한 대분류 내 비율 비교로 진행하고 세부 분류를 별도 subclustering이 필요함을 명시한다.  
+- GSE127465 유효 샘플: 전체 26로 제한적이므로 통계적 검정은 충분한 파워를 갖기 어렵다.   
+- 따라서 p-value 중심의 결론보다는 composition pattern 시각화와 immune ecosystem 차이를 탐색하는것에 가중치를 둔다.  
+- Mixed myeloid 및 Mixed T/neutrophil-like cluster는 현재 resolution에서 서로 다른 lineage marker signal이 함께 관찰된 cluster이므로, 단일 세포군으로 과해석하지 않았다.
 
+**<Sample-level TAM dominant type 결정>**
 
+| Sample | Canonical TAM total | Canonical TAM dominant | Mac n | C1QC-associated TAM proportion | SPP1-associated TAM proportion | ISG15-associated TAM proportion |
+|---:|---:|---|---:|---:|---:|---:|
+| 0 | 337 | SPP1-associated TAM | 423 | 0.439169 | 0.486647 | 0.074184 |
+| 1 | 358 | SPP1-associated TAM | 466 | 0.449721 | 0.486034 | 0.064246 |
+| 2 | 150 | SPP1-associated TAM | 178 | 0.433333 | 0.526667 | 0.040000 |
+| 3 | 187 | SPP1-associated TAM | 231 | 0.417112 | 0.524064 | 0.058824 |
+| 4 | 0 | No canonical TAM | 38 | — | — | — |
+| 5 | 0 | No canonical TAM | 54 | — | — | — |
+| 6 | 1 | SPP1-associated TAM | 81 | 0.000000 | 1.000000 | 0.000000 |
+| 7 | 8 | SPP1-associated TAM | 12 | 0.375000 | 0.625000 | 0.000000 |
+| 8 | 9 | SPP1-associated TAM | 13 | 0.333333 | 0.666667 | 0.000000 |
+| 9 | 1 | SPP1-associated TAM | 64 | 0.000000 | 1.000000 | 0.000000 |
+| 10 | 111 | C1QC-associated TAM | 146 | 0.648649 | 0.297297 | 0.054054 |
+| 11 | 131 | C1QC-associated TAM | 162 | 0.694656 | 0.244275 | 0.061069 |
+| 12 | 157 | C1QC-associated TAM | 195 | 0.649682 | 0.286624 | 0.063694 |
+| 13 | 0 | No canonical TAM | 5 | — | — | — |
+| 14 | 80 | C1QC-associated TAM | 96 | 0.462500 | 0.275000 | 0.262500 |
+| 15 | 88 | C1QC-associated TAM | 111 | 0.477273 | 0.238636 | 0.284091 |
+| 16 | 92 | C1QC-associated TAM | 119 | 0.423913 | 0.336957 | 0.239130 |
+| 17 | 0 | No canonical TAM | 5 | — | — | — |
+| 18 | 181 | C1QC-associated TAM | 257 | 0.563536 | 0.381215 | 0.055249 |
+| 19 | 214 | C1QC-associated TAM | 271 | 0.546729 | 0.378505 | 0.074766 |
+| 20 | 206 | C1QC-associated TAM | 255 | 0.635922 | 0.266990 | 0.097087 |
+| 21 | 168 | C1QC-associated TAM | 194 | 0.630952 | 0.255952 | 0.113095 |
+| 22 | 0 | No canonical TAM | 6 | — | — | — |
+| 23 | 593 | C1QC-associated TAM | 804 | 0.615514 | 0.352445 | 0.032040 |
+| 24 | 559 | C1QC-associated TAM | 750 | 0.626118 | 0.338104 | 0.035778 |
+| 25 | 0 | No canonical TAM | 29 | — | — | — |
 
+-> canonical TAM이 거의 관찰되지 않거나 Macrophage/myeloid cell 수가 너무 적은 sample은 제외하겠다. 자세한 제외 기준은 해당 노트북 3번 참조.
+
+- 전체 샘플: 26개
+- 제외 샘플: [4, 5, 6, 9, 13, 17, 22, 25]
+- 유효 샘플: 18개
+
+**Sprearman correlation analysis**
+
+Sample 별 TAM subtype proportion과 broad immune cell type proportion 사이의 monotonic relationship을 탐색하기 위해 Spearman correlation을 계산하였다.  
+단 sample 수가 제한적이므로 p-value는 확정적 통계 검정보다는 탐색적 지표로 해석하였다. 또한 TAM subtype proportion과 Mono/Macro/DC 또는 Mixed myeloid proportion은 서로 독립적인 변수라기보다 부분적으로 같은 myeloid compartment에서 유래하므로, 해당 상관은 compositional dependency를 고려하여 해석하였다.
+
+| TAM feature | B prop | Mixed T/neutrophil prop | Mixed myeloid prop | Mono/Macro/DC prop | NK prop | Neutrophil prop | T prop |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| C1QC/SPP1 mixed prop | 0.1864 | 0.2645 | 0.3968 | 0.0850 | 0.0123 | 0.7632 | 0.7632 |
+| C1QC TAM prop | 0.0577 | 0.1279 | 0.1626 | 0.3900 | 0.5758 | 0.8740 | 0.7293 |
+| FCN1 inflammatory myeloid prop | 0.8230 | 0.0913 | 0.6627 | 0.8676 | 0.0016 | 0.5590 | 0.5100 |
+| ISG15 TAM prop | 0.9870 | 0.0110 | 0.0148 | 0.1288 | 0.0002 | 0.0009 | 0.0102 |
+| SPP1 TAM prop | 0.4941 | 0.8167 | 0.0083 | 0.0590 | 0.5534 | 0.1600 | 0.1736 |
+
+Broad feature과 TAM feature을 비교하여 p-value를 낸 표이다.  
+
+- FDR 보정(Benjamini-Hochberg) 걸어서 35개 중 진짜 살아남는 것 추려야할듯
+- 0.05 넘는 것도 버리지 말고 "trend"로 남기기 특히 r 큰 것들 -> 표본 늘리면 유의해질 candidate
+**이거 진행하고 readme 다시 작성해야할듯**
 
 ---
 
