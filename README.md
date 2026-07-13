@@ -115,14 +115,13 @@ leigden group과 비교하여 Mono_like, Mac_like,MonoDC_like, unresolved 네가
 
 ## 재현 결과 (Phase 2a — GSE127465 폐암)
 
- 논문 Figure 2E와 Figure S3에 제시된 TAM subtype marker expression pattern을 기반으로 C1QC+ TAM, SPP1+ TAM 및 후보(tentative) subtype annotation을 수행하였다.
+ 논문 Figure 2E와 Figure S3에 제시된 TAM subtype marker expression pattern을 기반으로 C1QC+ TAM, SPP1+ TAM, ISG15+ TAM(candidate) 및 C1QC/SPP1 Mixed candidate subtype annotation을 수행하였다.
  Table 1의 major marker gene 대신 figure s3에 제시 된 상위 marker gene을 사용했다. -> 참고한 논문과 사용한 데이터가 다르기 때문에
 
  Dotplot, gene score, UMAP distribution을 종합적으로 검토한 결과, GSE127465에서도 논문에서 제시된 C1QC-associated 및 SPP1-associated transcriptional program과 유사한 macrophage population이 관찰되었다. 
-Marker expression이 약하거나 core subtype과 UMAP상 인접하지만 독립 cluster로 분리된 경우에는 tentative label로 보존하였으며, 이후 DEG signature overlap을 통해 대표 subtype으로 통합할지 여부를 검토하였다.  
+Marker expression이 약하거나 core subtype과 UMAP상 인접하지만 독립 cluster로 분리된 ISG15+ TAM은 candidate로 분리하였고 이후 DEG signature overlap을 통해 대표 subtype으로 통합할지 여부를 검토하였다.  
+외에도 특정 cluster는 C1QC-associated와 SPP1-associated score가 모두 양수로나타나 score만으로는 subtype을 단정하지 않고 Table S3 marker dotplot과 cluster-specific DEG를 함께 확인하여 최종 분류한다.
 Subtype annotation의 검증에는 논문 Supplementary Table S3에 보고된 TAM subtype별 DEG signature를 사용하였다.    
-
- ISG15+ TAM은 단일 폐암 데이터(GSE127465)에서는 독립적인 cluster로 명확하게 분리되지 않았으며, 이후 pan-cancer 데이터(GSE154763)를 이용한 확장 분석에서 별도로 확인하였다.
 
 > Annotation reference
 > * Figure 2E: subtype marker expression pattern
@@ -132,26 +131,27 @@ Subtype annotation의 검증에는 논문 Supplementary Table S3에 보고된 TA
 > * Supplementary Table S3: TAM subtype-specific DEG signatures
 
 ---
+## 재현 결과 (Phase 2b — GSE127465 폐암)
 
-### TAM subtype validation
+### TAM subtype validation (DEG-A)
 
-Dotplot, gene score, UMAP distribution 및 DEG signature overlap을 함께 사용하여 TAM subtype annotation을 검토하였다.
-Best overlap 결과는 subtype annotation의 단독 기준이 아니라, marker expression pattern 및 UMAP상 위치와 함께 tentative subtype 통합 여부를 판단하기 위한 보조 근거로 사용하였다.  
+DEG-A 단계에서는 Dotplot, gene score, UMAP distribution 및 DEG signature overlap을 함께 사용하여 TAM subtype annotation을 검토한다.
+본 분석은 위에서 말한 기반으로 수행한 annotation이 cluster-level DEG에서도 일관된 전사적 program으로 나타나는지 확인하기 위한 내부 검증 단계이다.  
 
-Tentative subtype을 대표 subtype으로 통합하기 전에, 각 cluster의 top 50 DEG와 논문 Supplementary Table S3의 TAM subtype-specific DEG signature 간 overlap을 계산하였다.  
+Candidate subtype을 대표 subtype으로 승격시키기 전에, 각 cluster의 top 50 DEG와 논문 Supplementary Table S3의 TAM subtype-specific DEG signature 간 overlap을 계산하였다.  
 
-| Pre-integration subtype | Best-matched paper signature | Overlap | Ratio | Representative genes | Interpretation |
-|---|---|---:|---:|---|---|
-| C1QC+ TAM | Activated C1QC+ TAMs | 19 / 30 | 63.3% | SELENOP, FOLR2, PLTP, SLC40A1, C1QA, C1QB | Activated C1QC-like transcriptional program |
-| C1QC+ TAM (tentative) | Resting C1QC+ TAMs | 13 / 24 | 54.2% | FTL, CTSD, APOE, GPNMB, C1QA, C1QB, APOC1 | Resting C1QC-like / lysosomal-enriched feature |
-| SPP1+ TAM | SPP1+ TAMs | 7 / 9 | 77.8% | SPP1, FABP5, MARCO, FN1, CXCL3, INHBA, SDC2 | SPP1-associated transcriptional program 강하게 재현 |
-| C1QC/SPP1 mixed-signature TAM | — (ambiguous) | — | — | APOE, TREM2, CTSD 등 C1QC feature > SPP1 core; SPP1, FABP5 등 SPP1 feature > C1QC tentative | 두 axis를 함께 보이는 mixed-signature population |
-| Unresolved | No matched signature | 0 / — | 0% | FCN1, CFP, SELL, CORO1A | Monocyte-like / inflammatory myeloid population |
+| # | My subtype | Paper signature | Paper signature size | My top N | Overlap count | Overlap ratio | Overlap genes | Overlap ranks |
+|---:|---|---|---:|---:|---:|---:|---|---|
+| 0 | C1QC-associated TAM | Activated C1QC+ TAMs | 25 | 50 | 14 | 0.56 | SELENOP, PLTP, FOLR2, APOE, SLC40A1, C1QA, LGM... | 1, 3, 4, 7, 9, 10, 11, 12, 13, 18, 29, 42, 47, 49 |
+| 1 | C1QC/SPP1 mixed-program TAM candidate | SPP1+ TAMs | 25 | 50 | 3 | 0.12 | MARCO, FN1, INHBA | 10, 25, 36 |
+| 2 | FCN1+ monocyte-like / inflammatory myeloid population | Resting C1QC+ TAMs | 25 | 50 | 0 | 0.00 | — | — |
+| 3 | ISG15-associated TAM | ISG15+ TAMs | 25 | 50 | 15 | 0.60 | CXCL10, CXCL11, CXCL9, GBP1, IDO1, GBP5, GBP4, ... | 1, 2, 3, 4, 7, 9, 10, 12, 16, 18, 19, 20, 36, ... |
+| 4 | SPP1-associated TAM | SPP1+ TAMs | 25 | 50 | 8 | 0.32 | SPP1, CLEC5A, RGCC, FBP1, FABP5, CSTB, C15orf4... | 1, 4, 7, 9, 11, 16, 25, 46 |
 
-C1QC+ TAM과 C1QC+ TAM(tentative)는 모두 C1QC-associated signature와 가장 높은 overlap을 보여, 두 cluster를 C1QC-associated TAM으로 통합할 근거를 제공하였다.  
-SPP1+ TAM core는 reference signature 9개 중 7개(77.8%)가 재현되었으며, SPP1 자체가 2위 DEG로 확인되었다.  
-Unresolved myeloid cluster는 tested TAM subtype signature와 명확한 overlap을 보이지 않아 C1QC/SPP1 subtype으로 강제 병합하지 않았다.  
+Size-matched reference signature와 각 TAM state의 DEG top 50과 비교한 결과 C1QC-associated, SPP1-associated, ISG14-associated TAM program이 각각 대응하는 reference signature과 가장 높은 overlap을 보였다.
 
+밑의 Dotplot은 Supplementary Table S3에서 정리한 subtype-specific DEG signature 중 대표 유전자를 선별하여 dotplot으로 시각화 했다.  
+이를 통해 DEG overlap에서 확인 된 subtype 별 signature가 실제 expression pattern에서도 일관되게 나타나는지 검토하였다.   
 ![Phase2a Dotplot](docs/figures/phase2a_tam_dotplot.png)  
 
 
