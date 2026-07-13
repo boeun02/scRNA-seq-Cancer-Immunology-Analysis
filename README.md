@@ -152,20 +152,50 @@ Size-matched reference signature와 각 TAM state의 DEG top 50과 비교한 결
 
 밑의 Dotplot은 Supplementary Table S3에서 정리한 subtype-specific DEG signature 중 대표 유전자를 선별하여 dotplot으로 시각화 했다.  
 이를 통해 DEG overlap에서 확인 된 subtype 별 signature가 실제 expression pattern에서도 일관되게 나타나는지 검토하였다.   
+
+<최신 데이터 기준으로 사진 변경하기 phase2a - 5. TAM subtype signature dotplot>
 ![Phase2a Dotplot](docs/figures/phase2a_tam_dotplot.png)  
 
+**Interpretation**
+GSE127465의 macrophage-like population은 macrophage만 있는 것이 아니라 서로 다른 transcriptional program을 가진 여러 myeloid state로 구성되어 있었다.
+- C1QC-associated TAM: Activated C1QC+ TAM signature와 14/25의 overlap을 보였으며, complement-associated 및 tissue-resident/lipid-handling macrophage program을 나타냈다.
+- SPP1-associated TAM: SPP1+ TAM signature와 8/25의 overlap을 보였고, SPP1, FABP5, CLEC5A, CD9 등을 포함한 SPP1-associated program을 보였다.
+- ISG15-associated TAM: ISG15+ TAM signature와 15/25의 overlap을 보였으며, CXCL10, CXCL11, CXCL9, IDO1, GBP1, GBP4, GBP5 등을 포함한 IFN-associated transcriptional program을 강하게 재현하였다. 하여 Phase 1에서는 ISG15-associated candidate였으나 ISG15의 Main TAM으로 승격시켰다.
+- C1QC/SPP1 mixed-program TAM candidate: 두 canonical TAM axis의 일부 feature를 공유하지만 어느 한 subtype의 signature가 충분히 우세하지 않아 mixed state로 유지하였다.
+- Unresolved TAM-like: population은 FCN1, S100A12, S100A8, CX3CR1, SELL 중심의 monocyte-like DEG pattern과 reference TAM signature이 나타나지 않는것을 보아, excluded FCN1+ monocyte-like / inflammatory myeloid population으로 재해석하였다.
+
+본 해석은 marker score, subtype-level DEG, Supplementary Table S3 signature overlap, dotplot 기반의 transcriptional annotation에 근거한다.
 
 ---
 
-### Core population 직접 비교 검증 (DEG-B)
+### 추가검증 — Canonical TAM state 간 direct comparison (DEG-B)
 
-C1QC+ TAM core와 SPP1+ TAM core를 직접 비교(Wilcoxon, Bonferroni)하여, vs-rest DEG에서 도출된 transcriptional 차이가 두 population 간 직접 비교에서도 유지되는지 확인하였다.  
-- C1QC+ TAM 우세 유전자: SELENOP, C1QA, C1QB, C1QC, PLTP, FOLR2, SLC40A1, F13A1, LGMN, DAB2, RNASE1  
-- SPP1+ TAM 우세 유전자: SPP1, MCEMP1, RETN, VCAN, FCN1, CLEC5A, S100A8, FABP5, FN1, INHBA  
+C1QC-associated TAM, SPP1-associated TAM, ISG15-associated TAM이 동일한 TAM subset 내에서 직접 비교했을 때도 서로 구별되는 transcriptional program을 보이는지 검증한다.  
+분석 대상은 위 세개의 cannonical state로 제한하고 C1QC/SPP1 mixed-program TAM과 FCN1+ monocyte-like / inflammatory myeloid population은 canonical TAM state 간 차이를 명확히 보기 위해 제외하였다.
 
-DEG-A(vs rest)에서 확인된 두 core population의 transcriptional 차이는 direct comparison에서도 동일하게 유지되었다.  
-또한 SPP1+ TAM core에서 RETN, VCAN, FCN1, CLEC5A, S100A8 등이 상대적으로 높게 나타나, 해당 population이 일부 monocyte-like 또는 inflammatory myeloid feature를 동반한 SPP1-associated state임을 시사한다.  
+DEG-B는 canonical TAM state 간 직접 비교를 수행하여 각 subtype의 특징이 다른 TAM state가 포함된 비교에서도 유지되는지 확인한다.
 
+세개의 canonical TAM state로 pairwise comparison를 수행하기에 총 3! 개수의 DEG 관찰 결과가 도출된다.
+
+===== DEG-B expected signature overlap summary =====
+| # | Comparison | Paper signature | Overlap count | Signature size | Overlap ratio in signature | Overlap ratio in top DEG | Matched genes |
+|---:|---|---|---:|---:|---:|---:|---|
+| 0 | C1QC-associated TAM > SPP1-associated TAM | Resting C1QC+ TAMs | 12 | 25 | 0.48 | 0.24 | APOE, C1QA, C1QB, C1QC, CD74, HLA-DPA1, HLA-DP... |
+| 1 | SPP1-associated TAM > C1QC-associated TAM | SPP1+ TAMs | 8 | 25 | 0.32 | 0.16 | C15ORF48, CLEC5A, CSTB, FABP5, FBP1, INHBA, RG... |
+| 2 | C1QC-associated TAM > ISG15-associated TAM | Activated C1QC+ TAMs | 9 | 25 | 0.36 | 0.18 | APOE, DAB2, FOLR2, LGMN, MRC1, MS4A4A, PLTP, S... |
+| 3 | ISG15-associated TAM > C1QC-associated TAM | ISG15+ TAMs | 15 | 25 | 0.60 | 0.30 | ANKRD22, CD40, CXCL10, CXCL11, CXCL9, GBP1, GB... |
+| 4 | SPP1-associated TAM > ISG15-associated TAM | SPP1+ TAMs | 11 | 25 | 0.44 | 0.22 | CD9, CSTB, CTSL, FABP5, FBP1, MARCO, PLIN2, RG... |
+| 5 | ISG15-associated TAM > SPP1-associated TAM | ISG15+ TAMs | 10 | 25 | 0.40 | 0.20 | ANKRD22, CD40, CXCL10, CXCL11, CXCL9, GBP1, GB... |
+
+<DEG-B top 50 signature heatmap 이미지 삽입>
+<DEG-B top 50 signature bar-plot 이미지 삽입>
+
+**Interpretation**
+- C1QC-associated TAM: C1QC-associated reference signature와 일관된 overlap을 보였으며, DEG-B direct comparison에서도 C1QC-associated macrophage program을 유지하였다.
+- SPP1-associated TAM: SPP1+ TAM reference signature와 일치하는 DEG pattern을 보였으며, C1QC-associated 및 ISG15-associated TAM과 직접 비교했을 때도 SPP1-associated program을 유지하였다.
+- ISG15-associated TAM: ISG15+ TAM reference signature와 가장 강한 overlap을 보였으며, CXCL10, CXCL11, CXCL9, IDO1, GBP family 등을 포함한 IFN/chemokine-associated program을 나타냈다.
+- C1QC/SPP1 mixed-program TAM candidate: C1QC-associated 및 SPP1-associated feature를 일부 함께 보였으나, 어느 한 canonical TAM state로 강제 분류하기에는 근거가 제한적이므로 mixed-program candidate로 유지하였다.
+- FCN1+ monocyte-like / inflammatory myeloid population: FCN1, S100A8, S100A12, CX3CR1, SELL 등이 우세하고 canonical TAM reference signature와의 overlap이 제한적이었으므로, canonical TAM state 간 direct comparison에서는 제외하였다.
 
 ---
 
