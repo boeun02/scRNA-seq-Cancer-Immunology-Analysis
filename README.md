@@ -199,35 +199,16 @@ DEG-B는 canonical TAM state 간 직접 비교를 수행하여 각 subtype의 �
 
 ---
 
-### Ambiguous population 귀속 검증 (DEG-C)
-
-기존 `SPP1+ TAM(tentative)`로 분류된 population은 reference signature overlap에서 Resting C1QC+ TAM signature와 더 높은 overlap을 보였으나, marker score 기반 annotation에서는 SPP1 axis가 상대적으로 높아 최종 subtype assignment가 불확실하였다.  
-
-이에 두 방향의 direct DEG comparison을 수행하였다.  
-
-**ambiguous vs SPP1+ TAM core:**  
-ambiguous population에서 C1QB, C1QA, C1QC, APOE, FTL, TREM2, CTSD, GPNMB 등의 발현이 유의하게 높았다.  
-→ SPP1 core에 비해 C1QC-associated lipid/lysosomal feature를 강하게 보유  
- 
-**ambiguous vs C1QC+ TAM (tentative):**  
-ambiguous population에서 SPP1, FABP5, MARCO, SDC2, FN1, INHBA, CXCL3, CCL20 등의 발현이 유의하게 높았다.  
-→ C1QC tentative에 비해 SPP1-associated feature를 명확히 보유  
- 
-종합하면, 해당 population은 C1QC+ TAM(tentative)도 SPP1+ TAM core도 아닌, 두 transcriptional axis를 함께 보이는 `C1QC/SPP1 mixed-signature TAM`으로 최종 재어노테이션하였다.  
-본 분석은 transcriptional comparison 기반이며, 실제 분화 경로의 intermediate state임을 직접 입증한 것은 아니다.  
-
-
----
-
 ### Final annotation summary
 
 | 최종 subtype | 특징 | 세포 수 |
 |---|---|---|
-| C1QC+ TAM | Activated C1QC-like transcriptional program | 1534 |
-| C1QC+ TAM (tentative) | Resting C1QC-like / lysosomal-enriched | 1386 |
-| SPP1+ TAM | SPP1-associated program 강하게 재현 | 973 |
-| C1QC/SPP1 mixed-signature TAM | 두 axis 혼재 (이전: SPP1+ TAM tentative) | 943 |
-| Unresolved | Monocyte-like / C1QC·SPP1 framework 외부 | 4731 |
+| C1QC-associated TAM | C1QC-associated macrophage program | 2012 |
+| SPP1-associated TAM | SPP1-associated program | 1358 |
+| FCN1+ monocyte-like / inflammatory myeloid population | - | 1061 |
+| C1QC/SPP1 mixed-program TAM candidate | C1QC와 SPP1 두 axis 혼재하지만 어느 한 subtype의 signature도 우세하지 않음 | 943 |
+| ISG15-associated TAM | IFN-associated transcriptional program | 261 |
+| Unresolved | monocyte-like DEG pattern과 reference TAM signature의 부재를 보여, excluded FCN1+ monocyte-like / inflammatory myeloid population으로 재해석 | 0 |
 
 
 ---
