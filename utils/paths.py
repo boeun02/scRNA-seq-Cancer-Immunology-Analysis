@@ -29,3 +29,10 @@ ALL_OUTER_H5AD = SAVE_DIR / 'GSE154763_all_outer.h5ad'
 ALL_INNER_H5AD = SAVE_DIR / 'GSE154763_all_inner.h5ad'
 ALL_MAC_H5AD = SAVE_DIR / 'GSE154763_all_mac.h5ad'
 ALL_MAC_SCORE_H5AD = SAVE_DIR / 'GSE154763_all_mac_score.h5ad'
+
+# --------PHASE 3-----------
+BASE_P3 = Path('.') / 'dataset' / 'phase3'
+RAW_DIR = BASE_P3 / "raw"
+FILTERED_DIR = BASE_P3 / "filtered"
+MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_merged.h5ad"
+QC_SUMMARY_CSV = BASE_P3 / "qc_summary_before_filter.csv"
