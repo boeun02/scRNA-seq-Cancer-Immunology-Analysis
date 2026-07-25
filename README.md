@@ -469,7 +469,7 @@ scRNA-seq-Cancer-Immunology-Analysis/
 | GEO (NCBI) | GSE154763 | 8개 암종 골수계 세포 pan-cancer atlas (Set 1) | Phase 2b |
 | GEO (NCBI) | GSE131907 | 폐선암 LUAD (~208k cells) | Phase 2b (optional) |
 | GEO (NCBI) | GSE122960 | 정상 폐 (Healthy lung) | Phase 2b (optional) |
-| ArrayExpress (EBI) | E-MTAB-13530 | NSCLC spatial transcriptomics (10x Visium, 40 sections: tumor 20 / adjacent 16 / healthy 4), H&E 포함 | Phase 3 |
+| ArrayExpress (EBI) | E-MTAB-13530 | NSCLC Visium (De Zuani 2024); 40 sections 중 **tumor 20 sections 사용** | Phase 3 |
 | ArrayExpress (EBI) | E-MTAB-13526 | NSCLC scRNA-seq (De Zuani et al. 2024, spatial과 matched) | Phase 3 (optional) |
 
 **Phase 3 데이터 선정 기준**  
