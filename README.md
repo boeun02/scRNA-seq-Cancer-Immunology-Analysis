@@ -564,5 +564,35 @@ PCA, UMAP, Leiden 단계에는 'random_state = 42'를 지정했으나, OS 및 �
 
 ---
 
+---
+# References
+
+## Primary literature
+
+**Phase 1 — reference scRNA-seq (GSE127465)**
+Zilionis R, Engblom C, Pfirschke C, et al. *Single-cell transcriptomics of human and mouse lung cancers reveals conserved myeloid populations across individuals and species.* Immunity. 2019;50(5):1317–1334.
+- Phase 1 broad annotation: Figure 1E lineage marker (CD19/CD3E/NCR1/CSF1R/CSF3R/LILRA4)
+- Phase 1 MoMøDC 재정제: Figure 5B reference state score (hMac1–9, hMonoDC, hMono1–3)
+- Phase 3 비면역 라벨 복원: 저자 cell metadata의 Major cell type
+  (docs/refer/ 내 supplementary 자료 참조)
+
+**Phase 2 — TAM subtype 정의 앵커**
+Nguyen TDT, Lee AJ, Park HJ, et al. *Pan-Cancer Single-Cell RNA Sequencing Analysis Refines Multi-Origin Monocyte and Macrophage Lineages.* Cancer Immunol Res. 2026;14:350–366.
+- Supplementary Table S3 (DEGs of myeloid subtypes): C1QC / SPP1 / ISG15
+  TAM subtype marker set
+
+**Phase 3 — spatial 원논문 (E-MTAB-13530 / E-MTAB-13526)**
+De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-small cell lung cancer.* Nat Commun. 2024. (PMC11116453)
+- Visium spot QC (total UMI > 800), q05 abundance, cell2location deconvolution 프로토콜 참조
+- 본 프로젝트는 De Zuani의 자체 reference/명명축과 독립적으로, Nguyen(면역) + Zilionis(비면역) 기반 reference를 적용하여 동일 공간 생물학에 수렴하는지 검증
+
+## Methods & tools
+- Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
+- Korsunsky I, et al. *Fast, sensitive and accurate integration of single-cell data with Harmony.* Nat Methods. 2019.
+- Kleshchevnikov V, et al. *Cell2location maps fine-grained cell types in spatial transcriptomics.* Nat Biotechnol. 2022. (Phase 3 예정)
+- Palla G, et al. *Squidpy: a scalable framework for spatial omics analysis.* Nat Methods. 2022. (Phase 3 예정)
+
+---
+
 # Notes
 - 바이오 용어 단어장: See [docs/bioinformatics_concepts.md](docs/bioinformatics_concepts.md)
