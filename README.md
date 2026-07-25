@@ -472,14 +472,6 @@ scRNA-seq-Cancer-Immunology-Analysis/
 | ArrayExpress (EBI) | E-MTAB-13530 | NSCLC Visium (De Zuani 2024); 40 sections 중 **tumor 20 sections 사용** | Phase 3 |
 | ArrayExpress (EBI) | E-MTAB-13526 | NSCLC scRNA-seq (De Zuani et al. 2024, spatial과 matched) | Phase 3 (optional) |
 
-**Phase 3 데이터 선정 기준**  
-- tumor tissue spatial transcriptomics expression matrix 및 spatial coordinate 제공
-- macrophage/TAM-associated signal을 평가할 수 있는 coverage
-- 가능한 경우 multiple patient 또는 section 포함
-- 가능하면 lung cancer 우선, 데이터 적합성이 낮으면 다른 solid tumor로 확장
-- matched scRNA-seq 또는 reference annotation 제공 시 우선순위 상승
-- H&E image 및 clinical metadata는 선택 조건
-
 ## GSE127465 다운로드 방법
 
 1. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE127465 접속
