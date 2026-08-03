@@ -254,8 +254,6 @@ Annotation-based strict subtype 분석은 기존 MajorCluster 이름에 의존�
 | THCA	| False |	False	| False |
 | UCEC	| False |	False	| True |
 
-(score-based UpSet plot은 현재 최신 figure로 재생성되지 않아 별도 이미지는 생략한다. 위 표의 해석은 [docs/figures/bak/phase2b_score_based_TAM_marker_upset_plot.png]에서 확인 가능하다.)
-
 ---
 
 ### 다암종 확장을 넘어: Sample-level Immune Ecosystem 상관 분석 (Phase 2c — GSE127465)
