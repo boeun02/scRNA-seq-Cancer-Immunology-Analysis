@@ -53,7 +53,6 @@ Broad annotation의 목적은 macrophage를 바로 확정하는 것이 아니라
 GSE127465 폐암 데이터에서 C1QC-, SPP1-, ISG15-associated TAM program의 전사적 특징을 탐색하고 별도 pan-cancer 데이터에서 관련 macrophage state distribution을 비교하였다.
 
 > Reference: Nguyen TDT et al., Cancer Immunol Res 2026;14:350–66  
-> Corresponding authors: Inkyung Jung (KAIST), Woong-Yang Park
 
 ### Pipeline Correction Note
 Phase 2 분석 중 `adata.raw`가 HVG selection 이후 시점에 백업되어, DEG 분석에 사용된 expression matrix의 gene coverage가 의도치 않게 축소된 상태였음을 확인하였다.
