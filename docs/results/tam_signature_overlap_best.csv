@@ -1,0 +1,6 @@
+my_subtype,paper_signature,paper_signature_size,my_top_n,overlap_count,overlap_ratio,overlap_genes,overlap_ranks
+C1QC-associated TAM,Activated C1QC+ TAMs,25,50,14,0.56,"SELENOP, PLTP, FOLR2, APOE, SLC40A1, C1QA, LGMN, C1QB, SLCO2B1, F13A1, DAB2, C1QC, RNASE1, MS4A4A","1, 3, 4, 7, 9, 10, 11, 12, 13, 18, 29, 42, 47, 49"
+C1QC/SPP1 mixed-program TAM candidate,SPP1+ TAMs,25,50,3,0.12,"MARCO, FN1, INHBA","10, 25, 36"
+FCN1+ monocyte-like / inflammatory myeloid population,Resting C1QC+ TAMs,25,50,0,0.0,,
+ISG15-associated TAM,ISG15+ TAMs,25,50,15,0.6,"CXCL10, CXCL11, CXCL9, GBP1, IDO1, GBP5, GBP4, ANKRD22, CD40, PPA1, SLAMF7, TAP1, HAPLN3, IL4I1, LAP3","1, 2, 3, 4, 7, 9, 10, 12, 16, 18, 19, 20, 36, 40, 43"
+SPP1-associated TAM,SPP1+ TAMs,25,50,8,0.32,"SPP1, CLEC5A, RGCC, FBP1, FABP5, CSTB, C15orf48, CD9","1, 4, 7, 9, 11, 16, 25, 46"
