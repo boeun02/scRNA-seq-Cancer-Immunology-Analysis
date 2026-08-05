@@ -66,7 +66,7 @@ Phase 2 분석 중 `adata.raw`가 HVG selection 이후 시점에 백업되어, D
 Phase 1에서 정제된 `Mac_like` 세포(4,965 cells)만을 대상으로 HVG/PCA/Harmony/neighbors/UMAP/Leiden을 다시 수행하였다. 전체 데이터 임베딩에서는 TAM subtype 신호가 major lineage 분산에 묻히기 때문이다.  
 Leiden resolution은 0.1~0.7 구간에서 silhouette score를 기준으로 비교하였으며(0.1이 가장 높지만 2개 cluster로 과도하게 coarse), fragmentation과의 균형을 고려하여 **resolution 0.4(8개 cluster)** 를 최종 선택하였다.
 
-논문 Supplementary Table S3 marker set 기반 gene-set score(C1QC_associated, Resting C1QC, Activated C1QC, SPP1_associated, ISG15/interferon)를 계산하고, score 절대값이 아닌 **cluster 간 rank 비교**로 각 cluster를 subtype에 매핑하였다.
+데이터의 원논문 Supplementary Table S3 marker set 기반 gene-set score(C1QC_associated, Resting C1QC, Activated C1QC, SPP1_associated, ISG15/interferon)를 계산하고, score 절대값이 아닌 **cluster 간 rank 비교**로 각 cluster를 subtype에 매핑하였다.
 
 ![Phase2a Initial TAM Subtype Dotplot](docs/figures/phase2_tam_subtype_dotplot.png)
 ![Phase2a Initial TAM Subtype Annotation](docs/figures/phase2_tam_subtype_annotation.png)
@@ -562,13 +562,11 @@ PCA, UMAP, Leiden 단계에는 'random_state = 42'를 지정했으나, OS 및 �
 Zilionis R, Engblom C, Pfirschke C, et al. *Single-cell transcriptomics of human and mouse lung cancers reveals conserved myeloid populations across individuals and species.* Immunity. 2019;50(5):1317–1334.
 - Phase 1 broad annotation: Figure 1E lineage marker (CD19/CD3E/NCR1/CSF1R/CSF3R/LILRA4)
 - Phase 1 MoMøDC 재정제: Figure 5B reference state score (hMac1–9, hMonoDC, hMono1–3)
-- Phase 3 비면역 라벨 복원: 저자 cell metadata의 Major cell type
-  (docs/refer/ 내 supplementary 자료 참조)
+- Phase 3 비면역 라벨 복원: 저자 cell metadata의 Major cell type (docs/refer/ 내 supplementary 자료 참조)
 
 **Phase 2 — TAM subtype 정의 앵커**
 Nguyen TDT, Lee AJ, Park HJ, et al. *Pan-Cancer Single-Cell RNA Sequencing Analysis Refines Multi-Origin Monocyte and Macrophage Lineages.* Cancer Immunol Res. 2026;14:350–366.
-- Supplementary Table S3 (DEGs of myeloid subtypes): C1QC / SPP1 / ISG15
-  TAM subtype marker set
+- Supplementary Table S3 (DEGs of myeloid subtypes): C1QC / SPP1 / ISG15 TAM subtype marker set
 
 **Phase 3 — spatial 원논문 (E-MTAB-13530 / E-MTAB-13526)**
 De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-small cell lung cancer.* Nat Commun. 2024. (PMC11116453)
