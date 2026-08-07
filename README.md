@@ -237,47 +237,39 @@ C1QC-associated TAM(vs B cell, r=0.538 / vs NK cell, r=-0.506), SPP1-associated 
 # Methodology
 
 ```
-[Phase1] GEO 공개 데이터 다운로드 (폐암 tumor-infiltrating immune cells)
-       ↓
-QC → Normalization → HVG 선택 → PCA → Harmony → UMAP → Leiden
-       ↓
-Broad cell-type annotation (Figure 1E marker 기반) → MoMøDC candidate 추출
-       ↓
-Figure 5B reference score 기반 MoMøDC 재정제 (Mono_like / Mac_like / MonoDC_like)
-       ↓
-[Phase 2a-1] Mac_like subset 재클러스터링 + TAM subtype 초기 annotation (gene-set score)
-       ↓
-[Phase 2a-2] DEG 분석(Wilcoxon, vs-rest) → Supplementary Table S3 signature validation → 최종 annotation 확정 (DEG-A)
-       ↓
-Canonical TAM state 간 직접 비교 (DEG-B)
-       ↓
-[Phase 2a-3] TME 세포 구성 분석 (샘플별 TAM 비율 / 전체 TME broad celltype 비율)
-       ↓
-[Phase 2b] 다암종 확장 (GSE154763, 8개 암종) — annotation 기반 + marker score 기반 검증
-       ↓
-[Phase 2c] Sample-level immune ecosystem 상관 분석 (Spearman correlation → permutation test → BH-FDR)
-       ↓
-[Phase 2c] sample-level immune ecosystem analysis
-       ↓
-sample별 TAM-associated state composition 계산
-       ↓
-sample별 T cell / Treg / DC / NK 등 immune composition 계산
-       ↓
-TAM state composition × immune ecosystem association 분석
-       ↓
-robustness / permutation-based exploratory evaluation
-       ↓
-[Phase 3] spatial transcriptomics 기반 TAM niche analysis
-       ↓
-spatial dataset 선정 및 QC
-       ↓
-scRNA-seq reference 기반 cell-type mapping 또는 signature scoring
-       ↓
-C1QC-associated / SPP1-associated TAM program의 spatial distribution 추정
-       ↓
-주변 세포 조성 및 spatial neighborhood 비교
-       ↓
-spatial niche 및 local cellular context 해석
+## Methodology
+
+Phase 1 — 전처리 & Cell-type annotation
+  GSE127465 → QC/Norm/HVG/PCA/Harmony/UMAP/Leiden
+  → Broad annotation (Fig 1E marker) → MoMøDC 후보 추출
+  → Fig 5B score로 재정제 → Mac_like 확정
+
+     ▼
+
+Phase 2a — TAM subtype 정의 & 검증 (GSE127465)
+  Mac_like 재클러스터링 → gene-set score로 초기 annotation
+  → DEG-A (vs-rest, S3 signature 검증) → 최종 annotation
+  → DEG-B (canonical state pairwise 직접 비교)
+  → sample별 / 전체 TME 조성 분석
+
+     ▼
+
+Phase 2b — Pan-cancer 재현 (GSE154763, 8개 암종)
+  외부 annotation 매핑 → 암종별 조성 비교
+  → marker score 교차검증 (exploratory)
+
+     ▼
+
+Phase 2c — Sample-level immune ecosystem (GSE127465)
+  TAM subtype × broad immune 조성 상관
+  → Spearman → permutation(10k) → BH-FDR
+
+     ▼
+
+Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
+  Visium QC → scRNA reference 기반 cell2location deconvolution
+  → C1QC/SPP1 TAM의 spatial distribution 추정
+  → 주변 조성·neighborhood 비교 → niche 해석
 ```
 
 ---
