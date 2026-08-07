@@ -4,6 +4,14 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ---
 
+## KEY Findings
+- **Canonical TAM state 독립성**: C1QC/SPP1/ISG15-associated TAM이 vs-rest·pairwise 직접비교 모두에서 각자의 signature를 유지 (transcriptional 분리 이중검증)
+- **Pan-cancer 재현성**: 8개 암종에서 subtype 구조 재현 — C1QC는 보편적, SPP1·ISG15는 암종 특이적 분포
+- **ISG15+ IFN-TAM의 면역 생태계 특이성**: sample-level에서 ISG15+ TAM만 lymphoid/NK niche와 유의하게 연관 (T cell r=0.84, FDR<0.05); C1QC·SPP1은 FDR 보정 후 비유의 -> 특정 immune niche와의 선택적 결합 시사
+- **(진행중) Spatial 검증**: 위 연관을 spatial transcriptomics niche 분석으로 확인 중
+
+---
+
 ## Research Question
 > **Phase 1**  
 > GEO 공개 데이터(GSE127465)를 직접 전처리해서 폐암 tumor-infiltrating immune cell을 UMAP으로 시각화하고 세포 타입을 annotation할 수 있는가?
