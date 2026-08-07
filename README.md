@@ -352,10 +352,6 @@ Sample 별 TAM subtype proportion과 broad immune cell type proportion 사이의
 
 Broad feature과 TAM feature을 비교하여 p-value를 낸 표이다.  
 
-- FDR 보정(Benjamini-Hochberg) 걸어서 35개 중 진짜 살아남는 것 추려야할듯
-- 0.05 넘는 것도 버리지 말고 "trend"로 남기기 특히 r 큰 것들 -> 표본 늘리면 유의해질 candidate
-**이거 진행하고 readme 다시 작성해야할듯**
-
 ---
 
 # Methodology
