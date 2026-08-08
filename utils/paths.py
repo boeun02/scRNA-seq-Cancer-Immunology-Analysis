@@ -43,12 +43,21 @@ ALL_MAC_SCORE_H5AD = SAVE_DIR / 'GSE154763_all_mac_score.h5ad'          # C1QC/S
 # ------------------------------------------------------------------------------
 
 # Phase 3: E-MTAB-13530 Visium spatial (De Zuani 2024)
+
 BASE_P3 = Path('.') / 'dataset' / 'phase3'
+MODEL_P3 = Path('.') / 'models' / 'phase3'
 RAW_DIR = BASE_P3 / "raw"                                               # 섹션별 Space Ranger output (h5 + spatial/) — tumor 20 sections
 FILTERED_DIR = BASE_P3 / "filtered"                                     # 섹션별 QC(UMI>800) 통과 checkpoint (.h5ad)
 MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_merged.h5ad"                # 20섹션 병합 (spot-level, deconvolution 대상)
 REF_H5AD = BASE_P3 / 'GSE127465_tumor_reference.h5ad'                   # cell2location reference: 면역(Nguyen anchor)+비면역(Zilionis), tumor-only, blood 제외
 SAMPLE_MAP_CSV= BASE_P3 / 'sample_to_library_tissue.csv'                # sample정수 → Library(p1t1) → tumor/blood 매핑표
+
+REG_MODEL_DIR = MODEL_P3 / 'reg_model'                                  # Step A: NB regression 모델
+C2L_MAP_DIR   = MODEL_P3 / 'c2l_map'                                    # Step B: spatial mapping 모델
+
+REF_SIG_H5AD  = BASE_P3 / 'reference_signatures.h5ad'                   # Step A: signature 추정 붙은 reference
+MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B: q05 cell abundance 매핑 최종 (Phase 3-03 입력)
+
 
 # ------------------------------------------------------------------------------
 
