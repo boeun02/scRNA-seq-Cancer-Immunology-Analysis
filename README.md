@@ -359,6 +359,9 @@ conda activate spatial
 ```bash
 conda env create -f environment_cell2loc.yml
 conda activate cell2loc
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+pip install cell2location[tutorials]
+python -m ipykernel install --user --name cell2loc --display-name "Python (cell2loc)"
 ```
 
 패키지 상세 내역: [docs/environment.md](docs/environment.md)
