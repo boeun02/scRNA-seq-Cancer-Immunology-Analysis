@@ -369,6 +369,21 @@ scRNA-seq-Cancer-Immunology-Analysis/
 
 ---
 
+## Processed Data
+
+중간/최종 처리 결과물(h5ad)은 용량 문제로 GitHub에 포함되지 않는다.
+핵심 파일은 Google Drive에서 다운로드 가능하다. (링크: 추후 추가)
+
+| 파일 | 내용 | Phase |
+|------|------|-------|
+| `GSE127465_tumor_reference.h5ad` | cell2location reference (28,560 cells / 17 types) | Phase 3-01 |
+| `E-MTAB-13530_tumor_merged.h5ad` | Visium tumor sections 병합 (43,309 spots) | Phase 3a |
+| `E-MTAB-13530_mapped.h5ad` | cell2location q05 abundance 매핑 결과 | Phase 3-02 |
+
+나머지 중간 산출물은 노트북을 순서대로 실행하면 재현 가능하다.
+
+---
+
 # Pipeline Design (Phase 3 예정)
 
 Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이터셋 교체 시 파라미터 설정만으로 재실행 가능하도록 설계할 예정이다.
