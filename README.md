@@ -354,13 +354,15 @@ Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이�
 conda env create -f environment.yml
 conda activate spatial
 ```
-패키지 상세 내역: [docs/environment.md](docs/environment.md)
 
 ## cell2location 전용 환경 (Phase 3의 02_cell2location_deconvolution.ipynb)
 ```bash
 conda env create -f environment_cell2loc.yml
 conda activate cell2loc
 ```
+
+패키지 상세 내역: [docs/environment.md](docs/environment.md)
+
 scvi-tools/torch가 scanpy·numpy 버전을 강하게 제약하므로 기본 환경과 분리하였다.  
 torch CUDA 버전 및 cell2location 설치 방법은 `environment_cell2loc.yml` 상단 주석 참조.  
 Phase 3 Step B (spatial mapping)는 로컬 RTX 4060 8GB VRAM 한계로 Google Colab Pro (A100)에서 실행하였다.
