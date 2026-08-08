@@ -271,58 +271,6 @@ Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
   → C1QC/SPP1 TAM의 spatial distribution 추정
   → 주변 조성·neighborhood 비교 → niche 해석
 ```
-
----
-# Project Structure
-
-```
-scRNA-seq-Cancer-Immunology-Analysis/
-├── README.md
-├── environment.yml
-├── .gitignore
-├── docs/
-│   ├── bioinformatics_concepts.md              ← 용어정리
-│   ├── environment.md
-│   ├── figures/                                ← README에 사용되는 최신 figure
-│   │   └── bak/                                ← 이전 버전 figure (참고용 보관)
-│   ├── raw_notion/                             ← Notion 원본 노트 백업 (phase0~3)
-│   ├── refer/                                  ← 참조 논문 supplementary 자료 (Table S2, Figure 5B marker 등)
-│   └── results/                                ← DEG signature overlap 등 분석 결과 csv
-├── dataset/
-│   └── raw/
-│       └── GSE127465_RAW/                      ← GSE127465 raw tsv 파일들
-├── phase0_basics/
-│   ├── data/
-│   │   └── pbmc3k_raw.h5ad
-│   └── 01_pbmc_tutorial.ipynb                  ← Scanpy 기초 파이프라인 실습
-├── phase1_scrna/
-│   ├── 01_geo_pipeline.ipynb                   ← QC~Leiden + broad cell-type annotation
-│   ├── 02_macrophage_input_construction.ipynb  ← Figure 5B 기반 MoMøDC 재정제 → Mac_like 추출
-│   └── 03_troubleshooting_log.ipynb
-├── phase2_analysis/
-│   ├── 01_tam_subset.ipynb                     ← Mac_like 재클러스터링 + TAM subtype 초기 annotation (2a-1)
-│   ├── 02_DEG_analysis.ipynb                   ← DEG-A/B 검증 + 최종 annotation (2a-2)
-│   ├── 03_TME_composition.ipynb                ← 샘플별 / 전체 TME 구성 분석 (2a-3)
-│   ├── 04_pancancer_TAM_validation.ipynb       ← pan-cancer annotation + marker score 검증 (2b)
-│   ├── 05_immune_ecosystem.ipynb               ← sample-level immune ecosystem 상관 분석 (2c)
-│   └── 06_troubleshooting_log.ipynb
-├── utils/                                      ← 경로 관리 및 공통 helper 모듈
-│   ├── paths.py
-│   ├── report.py
-│   └── sample_proportion_cal.py
-└── phase3_project/                             ← 예정 (아래는 현재 skeleton 파일, Phase 3 착수 시 세부 노트북명으로 재구성 예정)
-    ├── 01_preprocessing.ipynb
-    ├── 02_clustering_annotation.ipynb
-    ├── 03_TME_analysis.ipynb
-    ├── 04_DEG_visualization.ipynb
-    ├── src/
-    │   ├── preprocess.py
-    │   ├── clustering.py
-    │   ├── annotation.py
-    │   └── visualization.py
-    └── results/
-        └── figures/
-```
 ---
 
 # Data
@@ -435,7 +383,56 @@ PCA, UMAP, Leiden 단계에는 'random_state = 42'를 지정했으나, OS 및 �
 | wip | 실험 중 |
 
 ---
+# Project Structure
 
+```
+scRNA-seq-Cancer-Immunology-Analysis/
+├── README.md
+├── environment.yml
+├── .gitignore
+├── docs/
+│   ├── bioinformatics_concepts.md              ← 용어정리
+│   ├── environment.md
+│   ├── figures/                                ← README에 사용되는 최신 figure
+│   │   └── bak/                                ← 이전 버전 figure (참고용 보관)
+│   ├── raw_notion/                             ← Notion 원본 노트 백업 (phase0~3)
+│   ├── refer/                                  ← 참조 논문 supplementary 자료 (Table S2, Figure 5B marker 등)
+│   └── results/                                ← DEG signature overlap 등 분석 결과 csv
+├── dataset/
+│   └── raw/
+│       └── GSE127465_RAW/                      ← GSE127465 raw tsv 파일들
+├── phase0_basics/
+│   ├── data/
+│   │   └── pbmc3k_raw.h5ad
+│   └── 01_pbmc_tutorial.ipynb                  ← Scanpy 기초 파이프라인 실습
+├── phase1_scrna/
+│   ├── 01_geo_pipeline.ipynb                   ← QC~Leiden + broad cell-type annotation
+│   ├── 02_macrophage_input_construction.ipynb  ← Figure 5B 기반 MoMøDC 재정제 → Mac_like 추출
+│   └── 03_troubleshooting_log.ipynb
+├── phase2_analysis/
+│   ├── 01_tam_subset.ipynb                     ← Mac_like 재클러스터링 + TAM subtype 초기 annotation (2a-1)
+│   ├── 02_DEG_analysis.ipynb                   ← DEG-A/B 검증 + 최종 annotation (2a-2)
+│   ├── 03_TME_composition.ipynb                ← 샘플별 / 전체 TME 구성 분석 (2a-3)
+│   ├── 04_pancancer_TAM_validation.ipynb       ← pan-cancer annotation + marker score 검증 (2b)
+│   ├── 05_immune_ecosystem.ipynb               ← sample-level immune ecosystem 상관 분석 (2c)
+│   └── 06_troubleshooting_log.ipynb
+├── utils/                                      ← 경로 관리 및 공통 helper 모듈
+│   ├── paths.py
+│   ├── report.py
+│   └── sample_proportion_cal.py
+└── phase3_project/                             ← 예정 (아래는 현재 skeleton 파일, Phase 3 착수 시 세부 노트북명으로 재구성 예정)
+    ├── 01_preprocessing.ipynb
+    ├── 02_clustering_annotation.ipynb
+    ├── 03_TME_analysis.ipynb
+    ├── 04_DEG_visualization.ipynb
+    ├── src/
+    │   ├── preprocess.py
+    │   ├── clustering.py
+    │   ├── annotation.py
+    │   └── visualization.py
+    └── results/
+        └── figures/
+```
 ---
 # References
 
