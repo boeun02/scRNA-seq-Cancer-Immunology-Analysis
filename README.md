@@ -349,16 +349,25 @@ Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이�
 
 # Environment
 
+## 기본 분석 환경 (Phase 1~3)
 ```bash
 conda env create -f environment.yml
 conda activate spatial
 ```
-
 패키지 상세 내역: [docs/environment.md](docs/environment.md)
 
- 본 분석은 Windows 환경에서 재현성을 확인하였다.  
-PCA, UMAP, Leiden 단계에는 'random_state = 42'를 지정했으나, OS 및 패키지 버전 차이에 따라 결과가 일부 달라질 수 있다.  
-동일 환경 내 재실행 시 결과가 일관적으로 재현되는지를 기준으로 삼았다.  
+## cell2location 전용 환경 (Phase 3의 02_cell2location_deconvolution.ipynb)
+```bash
+conda env create -f environment_cell2loc.yml
+conda activate cell2loc
+```
+scvi-tools/torch가 scanpy·numpy 버전을 강하게 제약하므로 기본 환경과 분리하였다.
+torch CUDA 버전 및 cell2location 설치 방법은 `environment_cell2loc.yml` 상단 주석 참조.
+Phase 3 Step B (spatial mapping)는 로컬 RTX 4060 8GB VRAM 한계로 Google Colab Pro (A100)에서 실행하였다.
+
+본 분석은 Windows 환경에서 재현성을 확인하였다.
+PCA, UMAP, Leiden 단계에는 `random_state=42`를 지정했으나, OS 및 패키지 버전 차이에 따라 결과가 일부 달라질 수 있다.
+동일 환경 내 재실행 시 결과가 일관적으로 재현되는지를 기준으로 삼았다.
 
 ---
 
