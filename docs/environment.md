@@ -1,14 +1,11 @@
 # Environment Setup
 
 ## 환경별 버전 고정 이슈
-numpy 버전 차이(2.x vs 1.x)인해 다른 환경에서 
-leiden 클러스터 결과가 미세하게 달라질 수 있음.
+numpy 버전 차이(2.x vs 1.x)인해 다른 환경에서 leiden 클러스터 결과가 미세하게 달라질 수 있음.
 
-numpy 버전 차이가 부동소수점 연산에
-영향을 주고, 그게 neighbors → leiden으로 쌓이면서 클러스터
-개수 차이까지 발생.
+numpy 버전 차이가 부동소수점 연산에 영향을 주고, 그게 neighbors → leiden으로 쌓이면서 클러스터 개수 차이까지 발생.
 
-재현성 확보를 위해 주요 패키지 버전 고정:
+재현성 확보를 위해 **주요 패키지 버전 고정**:
 - numpy==2.2.6
 - scanpy==1.11.5  
 - leidenalg==0.12.0
@@ -19,22 +16,38 @@ numpy 버전 차이가 부동소수점 연산에
 
 ---
 
-## Environment (Conda)
+## 기본 분석 환경 (Phase 1~3, spatial)
 
 ```bash
-# 환경 생성
 conda env create -f environment.yml
-
-# 환경 활성화
 conda activate spatial
 ```
+
+---
+
+## cell2location 전용 환경 (Phase 3, 02_cell2location_deconvolution)
+
+scvi-tools/torch가 scanpy·numpy 버전을 강하게 제약하므로 기본 환경과 분리.
+torch는 기본 인덱스로 설치하면 CPU 버전이 잡히므로 아래 순서대로 설치:
+
+```bash
+conda env create -f environment_cell2loc.yml
+conda activate cell2loc
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+pip install cell2location[tutorials]
+# VSCode가 conda env를 감지 못할 경우 아래 커널 등록 명령 실행 (GUI로 해도 된다)
+python -m ipykernel install --user --name cell2loc --display-name "Python (cell2loc)"
+```
+
+Step B (spatial mapping)는 로컬 RTX 4060 8GB VRAM 한계로 Google Colab Pro (A100)에서 실행.  
+동일 코드로 재현 가능하며 실행 환경은 Colab Pro 권장.
 
 ---
 
 ## environment.yml
 
 ```yaml
-# win ver
+# window version
 name: spatial
 channels:
   - conda-forge
@@ -45,14 +58,14 @@ dependencies:
   - harmonypy
   - pip
   - pip:
-    - scanpy
-    - scipy
-    - numpy
+    - scanpy==1.11.5
+    - scipy==1.15.2
+    - numpy==2.2.6
     - pandas
     - scikit-misc
     - anndata
     - umap-learn
-    - leidenalg
+    - leidenalg==0.12.0
     - igraph
     - matplotlib
     - seaborn
@@ -65,6 +78,24 @@ dependencies:
     - pynndescent
     - session-info2
     - upsetplot
+    - openpyxl
+```
+
+## environment_cell2loc.yml
+
+```yaml
+# Phase 3b: cell2location deconvolution 전용 환경
+# 기존 spatial 환경과 분리 — scvi-tools/torch가 scanpy·numpy 버전을 강하게 제약함
+# GPU: RTX 4060 (CUDA 12.1, 8GB VRAM)
+name: cell2loc
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - ipykernel
 ```
 
 ---
@@ -92,3 +123,6 @@ dependencies:
 | tqdm | 진행률 표시 |
 | session-info2 | 분석 환경 버전 기록 |
 | upsetplot | 집합 교집합 시각화 (UpSet plot) |
+| openpyxl | Excel 파일 입출력 |
+| cell2location | Bayesian spatial deconvolution (Phase 3) |
+| torch (cu121) | GPU 연산 (cell2loc 환경 전용) |

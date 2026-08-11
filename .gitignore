@@ -23,6 +23,7 @@ dataset/
 # results/
 # *.png
 # *.jpg
+# *.csv
 *.h5ad
 *.xlsx
 
