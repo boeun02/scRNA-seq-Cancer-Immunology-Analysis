@@ -332,13 +332,6 @@ Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
 
 ---
 
-# Pipeline Design (Phase 3 예정)
-
-Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이터셋 교체 시 파라미터 설정만으로 재실행 가능하도록 설계할 예정이다.
-현재는 `utils/` 패키지로 경로 관리 및 validation helper를 모듈화하였다.
-
----
-
 # Tech Stack
 
 - Python - Scanpy, Harmony, pandas, matplotlib, seaborn, upsetplot
@@ -376,27 +369,6 @@ PCA, UMAP, Leiden 단계에는 `random_state=42`를 지정했으나, OS 및 패�
 
 ---
 
-## Branch Strategy
-
-| 브랜치 | 역할 |
-|--------|------|
-| main   | 최종 결과 |
-| dev    | 개발 브랜치 |
-| feature/* | 기능/실험 단위 |
-
----
-
-## Commit Convention
-
-| 타입 | 설명 |
-|------|------|
-| feat | 기능 추가 |
-| analysis | 데이터 분석 |
-| fix | 버그 수정 |
-| refactor | 코드 개선 |
-| wip | 실험 중 |
-
----
 # Project Structure
 
 ```
