@@ -237,8 +237,6 @@ C1QC-associated TAM(vs B cell, r=0.538 / vs NK cell, r=-0.506), SPP1-associated 
 # Methodology
 
 ```
-## Methodology
-
 Phase 1 — 전처리 & Cell-type annotation
   GSE127465 → QC/Norm/HVG/PCA/Harmony/UMAP/Leiden
   → Broad annotation (Fig 1E marker) → MoMøDC 후보 추출
