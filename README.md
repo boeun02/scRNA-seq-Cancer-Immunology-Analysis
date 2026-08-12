@@ -470,12 +470,15 @@ De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-smal
 ## Methods & tools
 - Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
 - Korsunsky I, et al. *Fast, sensitive and accurate integration of single-cell data with Harmony.* Nat Methods. 2019.
-- Kleshchevnikov V, et al. *Cell2location maps fine-grained cell types in spatial transcriptomics.* Nat Biotechnol. 2022. (Phase 3 예정)
-- Palla G, et al. *Squidpy: a scalable framework for spatial omics analysis.* Nat Methods. 2022. (Phase 3 예정)
+- Kleshchevnikov V, et al. *Cell2location maps fine-grained cell types in spatial transcriptomics.* Nat Biotechnol. 2022.
+- Palla G, et al. *Squidpy: a scalable framework for spatial omics analysis.* Nat Methods. 2022.
 
 ## Supporting / Interpretive references
 - Chu X, Zhang Y, Cheng S. Heterogeneity of tumor-infiltrating myeloid cells in era of single-cell genomics. Chin J Cancer Res. 2022;34(6):543–553.
 - Cheng S, Li Z, Gao R, et al. A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells. Cell. 2021;184(3):792–809.
+- Zheng X, Weigert A, Reu S, et al. Spatial Density and Distribution of Tumor-Associated Macrophages Predict Survival in Non-Small Cell Lung Carcinoma. Cancer Res. 2020;80(20):4414–4425.
+  - NSCLC에서 TAM subtype의 공간적 밀도/분포가 생존율의 독립적 예측 인자
+  - Phase 3 spatial niche 분석의 생물학적 동기
 
 ---
 
