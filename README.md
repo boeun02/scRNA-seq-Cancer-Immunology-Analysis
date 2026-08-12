@@ -264,10 +264,13 @@ Phase 2c — Sample-level immune ecosystem (GSE127465)
 
      ▼
 
-Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
-  Visium QC → scRNA reference 기반 cell2location deconvolution
-  → C1QC/SPP1 TAM의 spatial distribution 추정
-  → 주변 조성·neighborhood 비교 → niche 해석
+Phase 3 — Spatial niche 분석 (E-MTAB-13530, NSCLC Visium)
+  Visium QC(UMI>800) → 20 sections 병합
+  → tumor-only reference 구축 (Zilionis 비면역 + Nguyen TAM 3종, 28,560 cells / 17 types)
+  → cell2location NB regression signature 학습 + spot별 q05 abundance 추정
+  → C1QC/SPP1/ISG15 TAM spatial distribution 시각화
+  → TAM간 co-localization 분석 (Spearman)
+  → NMF niche factor 정의 → spatial niche 해석
 ```
 ---
 
