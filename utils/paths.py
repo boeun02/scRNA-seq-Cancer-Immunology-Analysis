@@ -49,6 +49,7 @@ MODEL_P3 = Path('.') / 'models' / 'phase3'
 RAW_DIR = BASE_P3 / "raw"                                               # 섹션별 Space Ranger output (h5 + spatial/) — tumor 20 sections
 FILTERED_DIR = BASE_P3 / "filtered"                                     # 섹션별 QC(UMI>800) 통과 checkpoint (.h5ad)
 MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_merged.h5ad"                # 20섹션 병합 (spot-level, deconvolution 대상)
+FIN_MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_final_merged.h5ad"      # 20섹션에서 P11_t3/t4 제외 후 병합 (spot-level, deconvolution 대상) -> 총 18섹션(final)
 REF_H5AD = BASE_P3 / 'GSE127465_tumor_reference.h5ad'                   # cell2location reference: 면역(Nguyen anchor)+비면역(Zilionis), tumor-only, blood 제외
 SAMPLE_MAP_CSV= BASE_P3 / 'sample_to_library_tissue.csv'                # sample정수 → Library(p1t1) → tumor/blood 매핑표
 
@@ -65,4 +66,5 @@ MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B
 
 DOC_BASE = Path('.') / 'docs'
 DOC_XL = DOC_BASE / "results"
+FIG_DIR = DOC_BASE / "figures"
 QC_SUMMARY_CSV = DOC_XL / "p3_qc_summary_before_filter.csv"             # Phase3 섹션별 필터 전 QC 요약 (spot/gene/median counts)
