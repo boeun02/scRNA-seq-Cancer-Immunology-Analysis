@@ -65,4 +65,6 @@ MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B
 
 DOC_BASE = Path('.') / 'docs'
 DOC_XL = DOC_BASE / "results"
+DOC_REF = DOC_BASE / "refer"                                            # 참조 논문 supplementary 보관
 QC_SUMMARY_CSV = DOC_XL / "p3_qc_summary_before_filter.csv"             # Phase3 섹션별 필터 전 QC 요약 (spot/gene/median counts)
+DEG_SUP_S3 = DOC_REF / "cir-24-1255_table_s3_suppst3.xlsx"              # Supplementary Table S3 (DEGs of myeloid subtypes): C1QC / SPP1 / ISG15 TAM subtype marker set
