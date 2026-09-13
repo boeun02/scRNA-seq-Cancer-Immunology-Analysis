@@ -59,6 +59,11 @@ C2L_MAP_DIR   = MODEL_P3 / 'c2l_map'                                    # Step B
 REF_SIG_H5AD  = BASE_P3 / 'reference_signatures.h5ad'                   # Step A: signature 추정 붙은 reference
 MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B: q05 cell abundance 매핑 최종 (Phase 3-03 입력)
 
+BASE_P3_PREPRO = Path('.') / 'dataset' / 'phase3' / 'prepro'
+PHASE3_MERGE_H5AD = BASE_P3_PREPRO / 'phase3_merge_GSE127465.h5ad'      # Phase3-01: raw data 병합본 (QC/normalization/feature selection/embedding 전)          
+P3_RAW_H5AD = BASE_P3_PREPRO / 'phase3_raw_GSE127465.h5ad'              # Phase3-01: raw data QC 후 FULL RAW 버전 (QC/normalization 후 / HVG 전)ㄴ
+SCRNA_PRE = BASE_P3_PREPRO / 'GSE127465_scrna_prepro.h5ad'              # Phase3-01: niche분석용 전처리 | QC/normalization/feature selection/embedding
+
 
 # ------------------------------------------------------------------------------
 
