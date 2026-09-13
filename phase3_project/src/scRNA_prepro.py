@@ -66,6 +66,7 @@ def remove_blood(adata, verbose=True):
     return adata
 
 
+
 def normalize_and_log1p(adata):
     sc.pp.filter_cells(adata, min_genes=1)
     adata.layers['counts'] = adata.X.copy()
