@@ -38,8 +38,7 @@ TAM은 전통적으로 염증성 M1과 면역억제성 M2 표현형으로 구분
 >
 
 > **Phase 2** — Transcriptional characterization and cross-cancer validation of TAM states
-폐암 종양미세환경에서 C1QC-, SPP1- 및 ISG15-associated macrophage state는 전사적으로 구별되는가? 이러한 상태는 pan-cancer 코호트에서도 재현되며, 암종에 따라 어떤 분포 차이를 보이는가?
-> 
+폐암 종양미세환경에서 C1QC-, SPP1- 및 ISG15-associated macrophage state는 전사적으로 구별되는가? 이러한 상태는 pan-cancer 코호트에서도 재현되며, 암종에 따라 어떤 분포 차이를 보이는가?  
 또한 초기 annotation이 불확실한 세포 집단을 marker expression과 차등발현 분석을 통해 어떻게 재평가할 수 있는가? 환자별 TAM state 구성의 차이는 전체 종양면역 생태계의 차이와 연관되는가?
 >
  
