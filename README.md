@@ -6,7 +6,7 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ## Project Motivation
 
-컴퓨터공학을 전공했지만, 이전부터 생명과학 분야에 관심을 가지고 있었다. 다만 생명과학에 대한 지식은 고등학교에서 배운 내용에 머물러 있었고, 비전공자인 제가 가진 기술을 이 분야에 어떻게 연결할 수 있을지는 명확하지 않았다.
+컴퓨터공학을 전공했지만, 이전부터 생명과학 분야에 관심을 가지고 있었다. 다만 생명과학에 대한 지식은 고등학교에서 배운 내용에 머물러 있었고, 비전공자인 내가 가진 기술을 이 분야에 어떻게 연결할 수 있을지는 명확하지 않았다.
 
 생명과학과 관련된 사이드 프로젝트를 탐색하던 중 single-cell RNA sequencing(scRNA-seq)을 접했다. 하나의 조직을 구성하는 세포들을 개별적인 전사체 수준에서 분석할 수 있다는 점과, 실험으로 생산된 생물학적 데이터를 프로그래밍과 통계적 방법으로 해석한다는 점이 흥미로웠다. 특히 scRNA-seq은 기존의 컴퓨터공학 및 데이터 처리 경험을 생물학적 질문에 연결할 수 있는 구체적인 접점으로 보였기에 더 끌렸던 것 같다.
 
@@ -39,7 +39,7 @@ TAM은 전통적으로 염증성 M1과 면역억제성 M2 표현형으로 구분
 
 > **Phase 2** — Transcriptional characterization and cross-cancer validation of TAM states
 폐암 종양미세환경에서 C1QC-, SPP1- 및 ISG15-associated macrophage state는 전사적으로 구별되는가? 이러한 상태는 pan-cancer 코호트에서도 재현되며, 암종에 따라 어떤 분포 차이를 보이는가?
-
+> 
 또한 초기 annotation이 불확실한 세포 집단을 marker expression과 차등발현 분석을 통해 어떻게 재평가할 수 있는가? 환자별 TAM state 구성의 차이는 전체 종양면역 생태계의 차이와 연관되는가?
 >
  
@@ -51,17 +51,17 @@ scRNA-seq에서 정의한 C1QC- 및 SPP1-associated TAM program은 실제 종양
 
 ## Key Findings
 
-**1. TAM state의 전사적 구별**
+**1. TAM state의 전사적 구별**  
 C1QC-, SPP1- 및 ISG15-associated TAM population을 subtype-versus-rest와 subtype 간 pairwise DEG 분석으로 비교하였다. 각 population에서 canonical signature의 유지 여부를 두 분석 방향에서 검토함으로써 annotation의 전사적 근거를 평가
 하였다.
 
-**2. Pan-cancer 재현성과 암종별 이질성**
+**2. Pan-cancer 재현성과 암종별 이질성**  
 총 8개 암종에서 TAM-associated transcriptional state의 재현성을 평가하였다. C1QC-associated program은 여러 암종에서 비교적 일관되게 관찰된 반면, SPP1- 및 ISG15-associated program의 분포는 암종에 따라 더 큰 차이를 보였다.
 
-**3. ISG15-associated TAM과 면역 생태계의 연관성**
+**3. ISG15-associated TAM과 면역 생태계의 연관성**  
 Sample-level 분석에서 ISG15-associated TAM 비율은 lymphoid/NK compartment와 양의 상관을 보였다. 특히 T-cell proportion과 강한 상관관계가 관찰되었으며(r = 0.84, FDR-adjusted p < 0.05), C1QC- 및 SPP1-associated TAM에서는 다중검정 보정 후 유의한 연관이 확인되지 않았다. 이는 ISG15-associated TAM이 interferon-rich lymphoid immune context와 선택적으로 연관될 가능성을 시사한다.
 
-**4. Spatial niche 검증 진행 중**
+**4. Spatial niche 검증 진행 중**  
 Phase 2에서 확인한 TAM–immune ecosystem association이 실제 조직 내 공간적 공존 관계로 이어지는지 spatial transcriptomics 데이터를 이용해 검증하고 있다.
 
 ---
@@ -70,12 +70,12 @@ Phase 2에서 확인한 TAM–immune ecosystem association이 실제 조직 내 
 
 본 프로젝트는 공개 NSCLC scRNA-seq 데이터의 재현 분석에서 출발하여, TAM-associated transcriptional state의 분류, pan-cancer 재현성, sample-level immune ecosystem 및 spatial niche를 순차적으로 분석한다.
 
-Phase 0: scanpy tutorial 설명
-Phase 1: NSCLC scRNA-seq 전처리 및 주요 면역세포 landscape 재구성
-Phase 2A: 단핵구–대식세포 재분석 및 C1QC/SPP1/ISG15-associated state 평가
-Phase 2B: DEG 및 pan-cancer 분석을 통한 전사적 특성과 재현성 검증
-Phase 2C: Sample-level cell composition을 이용한 TAM–immune ecosystem 연관 분석
-Phase 3: Spatial transcriptomics 기반 TAM niche 검증
+**Phase 0**: scanpy tutorial 설명  
+**Phase 1**: NSCLC scRNA-seq 전처리 및 주요 면역세포 landscape 재구성  
+**Phase 2A**: 단핵구–대식세포 재분석 및 C1QC/SPP1/ISG15-associated state 평가  
+**Phase 2B**: DEG 및 pan-cancer 분석을 통한 전사적 특성과 재현성 검증  
+**Phase 2C**: Sample-level cell composition을 이용한 TAM–immune ecosystem 연관 분석  
+**Phase 3**: Spatial transcriptomics 기반 TAM niche 검증  
 
 ---
 
