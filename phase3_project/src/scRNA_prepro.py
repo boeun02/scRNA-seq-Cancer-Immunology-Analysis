@@ -7,6 +7,9 @@ sys.path.insert(0, str(Path('..').resolve()))
 from utils.paths import *
 from scipy.stats import median_abs_deviation
 import numpy as np
+import matplotlib.pyplot as plt
+import harmonypy as hm
+
 
 RANDOM_STATE = 42
 
@@ -79,6 +82,60 @@ def normalize_and_log1p(adata):
 
 def highly_variable_genes(adata):
     sc.pp.highly_variable_genes(
-        adata, n_top_genes=2000, flavor='seurat_v3', subset=True
+        adata, n_top_genes=5000, 
+        flavor='seurat_v3', 
+        layer='counts', 
+        # batch key를 넣을 경우 특정 sample이 너무 작아서 0이 많아 b'reciprocal condition number 에러가 발생
+        # 추후 harmony등을 이용하여 batch correction을 해결할 예정이라 해당 단계에서 batch_key는 보류
+        # batch_key='library'
     )
+    return adata
+
+
+def pca_and_embedding(adata, n_pcs=50, random_state=RANDOM_STATE):
+    sc.pp.scale(adata, max_value=10)
+    sc.tl.pca(adata, n_comps=n_pcs, svd_solver='arpack', random_state=random_state)
+    
+    return adata
+
+
+def batch_correction(adata, batch_key='library'):
+    adata.obs[batch_key] = adata.obs_names.str.split('-').str[-1]
+    
+    # Harmony batch correction
+    pca_result = adata.obsm['X_pca']
+    meta = adata.obs[[batch_key]]
+    ho = hm.run_harmony(pca_result, meta, batch_key)
+    
+    # Harmony의 z_corr는 버전에 따라 n_pcs, n_cells 형태로 변환할 수 있으므로 shape 검증 후 저장
+    Z_corr = ho.Z_corr
+    if Z_corr.shape[0] != adata.n_obs and Z_corr.shape[1] == adata.n_obs:
+        Z_corr = Z_corr.T
+
+    assert Z_corr.shape[0] == adata.n_obs, f"Unexpected Harmony shape: {Z_corr.shape}"
+    adata.obsm['X_pca_harmony'] = Z_corr
+    
+    print("Harmony done.")
+    print("X_pca:", adata.obsm['X_pca'].shape)
+    print("X_pca_harmony:", adata.obsm['X_pca_harmony'].shape)
+    
+    return adata
+
+    """
+    resolution 관련하여...
+    
+    - 원논문에서는 n_neighbors=5를 사용하여 cluster를 200개 가량으로 나누어서
+      각 클러스터의 평균 발현에 특정 유전자가 얼마나 나타나는지를 가지고 라벨링을 했는데
+      나는 그렇게 과분할 하여 클러스터링 할 이유가 없어서 phase1과 동일한 방식을 채택
+      
+    - phase1과는 다르게 clustree라는 알고리즘도 고려해보았으나
+      역시 broad하게 나눌 type에서 R까지 사용하여 분석하는 것은 과하다고 판단
+    """
+def umap_and_clustering(adata, n_pcs=14, random_state=RANDOM_STATE, resolution=1.0):
+    sc.pp.neighbors(adata, use_rep='X_pca_harmony', n_neighbors=15, n_pcs=n_pcs)
+    sc.tl.umap(adata, random_state=random_state)
+    sc.tl.leiden(adata, resolution=resolution, random_state=random_state, key_added=f'leiden_{resolution}')
+    
+    sc.pl.umap(adata, color=[f'leiden_{resolution}'])
+    
     return adata
