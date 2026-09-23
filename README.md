@@ -82,7 +82,8 @@ Phase 2에서 확인한 TAM–immune ecosystem association이 실제 조직 내 
 **Phase 2A**: 단핵구–대식세포 재분석 및 C1QC/SPP1/ISG15-associated state 평가  
 **Phase 2B**: DEG 및 pan-cancer 분석을 통한 전사적 특성과 재현성 검증  
 **Phase 2C**: Sample-level cell composition을 이용한 TAM–immune ecosystem 연관 분석  
-**Phase 3**: Spatial transcriptomics 기반 TAM niche 검증  
+**Phase 3**: Spatial transcriptomics 기반 TAM spatial niche를 순차적으로 분석하고 TAM 내 보체–인터페론 program의 상호작용을 검증한다.
+**Phase 4**: TAM 내 complement(C1q)–interferon(ISG15/IFN) program 상호작용 분석 (진행중)
 
 ---
 
