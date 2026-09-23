@@ -45,7 +45,14 @@ TAM은 전통적으로 염증성 M1과 면역억제성 M2 표현형으로 구분
  
 > **Phase 3** — Spatial validation of TAM-associated niches
 scRNA-seq에서 정의한 C1QC- 및 SPP1-associated TAM program은 실제 종양조직에서 서로 다른 spatial niche와 local cellular context를 형성하는가?
-> 
+
+> **Phase 4** — Complement–interferon crosstalk within TAM programs (in progress)
+(foundation) Phase 2에서 정의한 C1QC- 및 ISG15/SPP1-associated program이 한 세포에서 함께 나타나는 mixed(이중양성) 집단은 실제 전이적(intermediate) TAM 상태인가, 아니면 doublet·ambient RNA·군집 해상도에서 비롯된 아티팩트인가?
+>
+(main) C1q(보체)-associated program과 ISG15/IFN(인터페론)-associated program은 TAM 내에서 상호배타적으로 나타나는가, 공활성인가? 즉 C1q program이 TAM 인터페론 program의 억제자(brake)로 작동한다는 가설이 module-level 상관 및 공간 배치에서 지지되는가?
+>
+(spatial) 두 program은 종양조직에서 서로 다른 spatial niche를 형성하는가? — Phase 3의 공간 분석을 IFN program까지 확장하여 검증.
+>
 
 ---
 
@@ -486,11 +493,14 @@ De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-smal
 - Visium spot QC (total UMI > 800), q05 abundance, cell2location deconvolution 프로토콜 참조
 - 본 프로젝트는 De Zuani의 자체 reference/명명축과 독립적으로, Nguyen(면역) + Zilionis(비면역) 기반 reference를 적용하여 동일 공간 생물학에 수렴하는지 검증
 
-**Phase 4 - 보체와 TAM의 관계**
-An SPP1-SOCS1 pathway constrains interferon responses in tumor-associated macrophages and shapes an immunosuppressive tumor microenvironment
-- SPP1-SOCS1이 TAM IFN 브레이크
-C1q inhibits immune complex–induced interferon-α production in plasmacytoid dendritic cells: A novel link between C1q deficiency and systemic lupus erythematosus pathogenesis
-- C1q가 pDC에서 IFN-α 억제
+**Phase 4 — complement–interferon crosstalk within TAM programs (literature-grounded hypothesis)**
+
+Sun L, Kees T, Roghanian A, et al. An SPP1-SOCS1 pathway constrains interferon responses in tumor-associated macrophages and shapes an immunosuppressive tumor microenvironment. Immunity. 2026;59(5):1422–1437.e9.
+- (main 가설 템플릿) TAM 내 program이 인터페론 반응의 억제자로 작동하는 회로의 선례 — 본 프로젝트의 "C1q가 IFN program의 brake인가" 가설을 SPP1 축과 병렬로 프레이밍하는 근거
+Lood C, Gullstrand B, Truedsson L, et al. C1q inhibits immune complex–induced interferon-α production in plasmacytoid dendritic cells: a novel link between C1q deficiency and systemic lupus erythematosus pathogenesis. Arthritis Rheum. 2009;60(10):3081–3090.
+- (main 가설 씨앗) C1q가 다른 세포(pDC)에서 IFN 생산을 억제한다는 방향성 있는 선행 근거 — TAM에서 C1q–IFN 상호배타성을 예측하는 출발점
+Wang Q, Yu Y, Ruan L, et al. Integrated single-cell and bulk transcriptomic analysis identifies a novel macrophage subtype associated with poor prognosis in breast cancer. Cancer Cell Int. 2025;25:119.
+- (foundation) SPP1·C1QA 이중양성 TAM 집단을 독립적으로 보고한 사례 — 본 프로젝트 mixed 집단의 실재성 검증 및 doublet/continuum 판별의 비교 기준
 
 ## Methods & tools
 - Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
