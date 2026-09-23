@@ -486,6 +486,12 @@ De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-smal
 - Visium spot QC (total UMI > 800), q05 abundance, cell2location deconvolution 프로토콜 참조
 - 본 프로젝트는 De Zuani의 자체 reference/명명축과 독립적으로, Nguyen(면역) + Zilionis(비면역) 기반 reference를 적용하여 동일 공간 생물학에 수렴하는지 검증
 
+**Phase 4 - 보체와 TAM의 관계**
+An SPP1-SOCS1 pathway constrains interferon responses in tumor-associated macrophages and shapes an immunosuppressive tumor microenvironment
+- SPP1-SOCS1이 TAM IFN 브레이크
+C1q inhibits immune complex–induced interferon-α production in plasmacytoid dendritic cells: A novel link between C1q deficiency and systemic lupus erythematosus pathogenesis
+- C1q가 pDC에서 IFN-α 억제
+
 ## Methods & tools
 - Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
 - Korsunsky I, et al. *Fast, sensitive and accurate integration of single-cell data with Harmony.* Nat Methods. 2019.
