@@ -4,86 +4,32 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ---
 
-## Project Motivation
-
-컴퓨터공학을 전공했지만, 이전부터 생명과학 분야에 관심을 가지고 있었다. 다만 생명과학에 대한 지식은 고등학교에서 배운 내용에 머물러 있었고, 비전공자인 내가 가진 기술을 이 분야에 어떻게 연결할 수 있을지는 명확하지 않았다.
-
-생명과학과 관련된 사이드 프로젝트를 탐색하던 중 single-cell RNA sequencing(scRNA-seq)을 접했다. 하나의 조직을 구성하는 세포들을 개별적인 전사체 수준에서 분석할 수 있다는 점과, 실험으로 생산된 생물학적 데이터를 프로그래밍과 통계적 방법으로 해석한다는 점이 흥미로웠다. 특히 scRNA-seq은 기존의 컴퓨터공학 및 데이터 처리 경험을 생물학적 질문에 연결할 수 있는 구체적인 접점으로 보였기에 더 끌렸던 것 같다.
-
-이후 Python 기반 단일세포 분석 라이브러리인 Scanpy와 공개 데이터 저장소인 GEO를 이용해 폐암 scRNA-seq 데이터의 전처리와 세포 군집화를 재현하기 시작했다. 처음에는 데이터의 구조와 기본적인 분석 흐름을 이해하는 것이 목표였지만 원자료와 선행연구의 분석 과정을 추적하는 동안 종양연관대식세포(tumor-associated macrophages, TAMs)의 이질성을 다룬 연구를 접했다. 동일한 대식세포 계열 안에서도 C1QC, SPP1, ISG15 등의 서로 다른 전사 프로그램이 관찰된다는 점에 흥미를 느끼고 본격적으로 확장이 시작되었다.
-
-초기의 질문은 “공개된 폐암 데이터에서도 이러한 TAM 상태가 재현되는가?”였지만 분석을 진행하면서 세 상태는 실제로 얼마나 구분되는지, 고정된 subtype이 아니라 중첩되거나 전환될 수 있는 transcriptional state는 아닌지, 각 상태가 어떤 기능적 특성과 주변 세포 관계를 나타내는지에 대한 질문으로 확장되었다. 더 나아가 이러한 관계가 여러 암종에서 재현되는지, 실제 조직 내에서 특정한 공간적 niche로 나타나는지까지 확인하고자 했다.
-
-이에 따라 본 프로젝트는 scRNA-seq 분석 방법을 익히기 위한 재현 분석에서 출발하여, TAM의 전사적 이질성과 종양미세환경 내 관계를 단계적으로 검증하는 연구형 프로젝트로 발전했다. 이 과정은 컴퓨터공학적 분석 역량을 생물학적 질문에 적용해 본 첫 시도이자, 계산생물학을 새로운 연구 방향으로 구체화한 출발점이 되었다.
-
----
-
-## Introduction
-
-종양미세환경(tumor microenvironment, TME)은 종양세포뿐 아니라 면역세포, 섬유아세포, 혈관 및 세포외기질로 구성된 복합적인 생태계이다. 이들 구성요소 간의 상호작용은 종양의 성장과 침윤, 면역회피 및 치료 반응에 영향을 미친다. 특히 종양연관대식세포(tumor-associated macrophages, TAMs)는 식세포 작용과 염증 조절뿐 아니라 면역억제, 혈관신생, 조직 재구성 등 다양한 기능을 수행하며 종양 진행에 관여한다.
-
-TAM은 전통적으로 염증성 M1과 면역억제성 M2 표현형으로 구분되어 왔다. 그러나 실제 종양조직의 대식세포는 두 범주 중 하나로 명확하게 구분되기보다, 조직 기원과 미세환경 신호에 따라 여러 기능적 프로그램이 중첩된 이질적인 상태를 나타낸다. 따라서 M1/M2 이분법만으로는 생체 내 TAM의 복잡성을 충분히 설명하기 어렵다.
-
-단일세포 RNA 시퀀싱은 이러한 대식세포 이질성을 세포 단위에서 분석할 수 있게 하였다. NSCLC의 종양침윤 골수계 세포를 분석한 연구에서는 환자와 종을 넘어 보존되는 다양한 myeloid cell state가 보고되었으며, 단순한 M1/M2 분류보다 복잡한 TAM 구성이 제시되었다. 또한 15개 암종, 210명의 환자를 통합한 pan-cancer 분석에서는 C1QC, SPP1, interferon-response 유전자 등으로 특징지어지는 대식세포 집단이 확인되었고, 그 구성과 전사적 특성이 암종 및 조직 환경에 따라 달라질 수 있음이 보고되었다.
-
-보통 C1QC-associated TAM은 C1QA, C1QB, C1QC, APOE 및 지질대사·식세포 관련 유전자 발현으로, SPP1-associated TAM은 SPP1과 extracellular matrix remodeling, angiogenesis 및 hypoxia 관련 프로그램으로 주로 특징지어진다. ISG15-associated TAM은 ISG15, IFIT1, RSAD2, CXCL10 등 interferon-stimulated gene의 발현을 나타낸다. 그러나 이러한 명칭은 완전히 고정되고 상호배타적인 세포 유형이라기보다, 특정 전사 프로그램이 우세한 대식세포 상태를 가리킬 가능성이 있다. 따라서 개별 marker의 발현만으로 subtype을 정의하기보다 다중 유전자 signature, cluster-level expression pattern 및 차등발현 특성을 함께 검토해야 한다.
-
-본 프로젝트에서는 공개된 NSCLC scRNA-seq 데이터를 이용해 종양 면역미세환경을 재구성하고, 단핵구–대식세포 계열에서 C1QC-, SPP1- 및 ISG15-associated transcriptional state가 재현되는지를 평가한다. Phase 1에서는 원 연구의 전처리 과정과 주요 면역세포 구성을 재현하여 분석 기반을 구축한다. Phase 2에서는 단핵구–대식세포 계열을 재클러스터링하고, marker module과 차등발현 분석을 통해 각 TAM 상태의 분리도와 전사적 특성을 검토한다. 이후 Phase에서는 Phase 2에서 정립한 signature를 기반으로 암종 간 보존성과 종양조직 내 공간적 niche를 검증하고자 한다.
+## KEY Findings
+- **Canonical TAM state 독립성**: C1QC/SPP1/ISG15-associated TAM이 vs-rest·pairwise 직접비교 모두에서 각자의 signature를 유지 (transcriptional 분리 이중검증)
+- **Pan-cancer 재현성**: 8개 암종에서 subtype 구조 재현 — C1QC는 보편적, SPP1·ISG15는 암종 특이적 분포
+- **ISG15+ IFN-TAM의 면역 생태계 특이성**: sample-level에서 ISG15+ TAM만 lymphoid/NK niche와 유의하게 연관 (T cell r=0.84, FDR<0.05); C1QC·SPP1은 FDR 보정 후 비유의 -> 특정 immune niche와의 선택적 결합 시사
+- **(진행중) Spatial 검증**: 위 연관을 spatial transcriptomics niche 분석으로 확인 중
 
 ---
 
 ## Research Question
-> **Phase 1** — Reconstruction of the NSCLC immune landscape
-공개 scRNA-seq 데이터인 GSE127465를 직접 전처리하여 폐암의 tumor-infiltrating immune cell landscape를 재구성하고, 주요 면역세포 집단을 전사적 근거에 따라 annotation할 수 있는가?
->
+> **Phase 1**  
+> GEO 공개 데이터(GSE127465)를 직접 전처리해서 폐암 tumor-infiltrating immune cell을 UMAP으로 시각화하고 세포 타입을 annotation할 수 있는가?
 
-> **Phase 2** — Transcriptional characterization and cross-cancer validation of TAM states
-폐암 종양미세환경에서 C1QC-, SPP1- 및 ISG15-associated macrophage state는 전사적으로 구별되는가? 이러한 상태는 pan-cancer 코호트에서도 재현되며, 암종에 따라 어떤 분포 차이를 보이는가?  
->
-> 또한 초기 annotation이 불확실한 세포 집단을 marker expression과 차등발현 분석을 통해 어떻게 재평가할 수 있는가? 환자별 TAM state 구성의 차이는 전체 종양면역 생태계의 차이와 연관되는가?
->
- 
-> **Phase 3** — Spatial validation of TAM-associated niches
-scRNA-seq에서 정의한 C1QC- 및 SPP1-associated TAM program은 실제 종양조직에서 서로 다른 spatial niche와 local cellular context를 형성하는가?
+> **Phase 2**  
+> "폐암 TME에서 macrophage-associated immune state(C1QC / SPP1 / ISG15 program)는 단일 데이터셋 내에서 통계적으로 구별 가능하며, pan-cancer 코호트에서도 재현 가능한 패턴으로 관찰되는가? 또한 annotation의 불확실성이 있는 population은 transcriptional evidence로 어떻게 해소되는가? 나아가 sample 간 TAM subtype 차이는 전체 TME immune ecosystem의 차이와 연결되는가?"
+> 
 
-> **Phase 4** — Complement–interferon crosstalk within TAM programs (in progress)
-(foundation) Phase 2에서 정의한 C1QC- 및 ISG15/SPP1-associated program이 한 세포에서 함께 나타나는 mixed(이중양성) 집단은 실제 전이적(intermediate) TAM 상태인가, 아니면 doublet·ambient RNA·군집 해상도에서 비롯된 아티팩트인가?
->
-(main) C1q(보체)-associated program과 ISG15/IFN(인터페론)-associated program은 TAM 내에서 상호배타적으로 나타나는가, 공활성인가? 즉 C1q program이 TAM 인터페론 program의 억제자(brake)로 작동한다는 가설이 module-level 상관 및 공간 배치에서 지지되는가?
->
-(spatial) 두 program은 종양조직에서 서로 다른 spatial niche를 형성하는가? — Phase 3의 공간 분석을 IFN program까지 확장하여 검증.
->
+> **Phase 3**  
+> “scRNA-seq에서 정의한 C1QC-associated 및 SPP1-associated TAM program은 종양 조직 내에서 서로 다른 spatial niche 및 local cellular context와 연관되는가?”
+> 
 
 ---
 
-## Key Findings
-
-**1. TAM state의 전사적 구별**  
-C1QC-, SPP1- 및 ISG15-associated TAM population을 subtype-versus-rest와 subtype 간 pairwise DEG 분석으로 비교하였다. 각 population에서 canonical signature의 유지 여부를 두 분석 방향에서 검토함으로써 annotation의 전사적 근거를 평가
-하였다.
-
-**2. Pan-cancer 재현성과 암종별 이질성**  
-총 8개 암종에서 TAM-associated transcriptional state의 재현성을 평가하였다. C1QC-associated program은 여러 암종에서 비교적 일관되게 관찰된 반면, SPP1- 및 ISG15-associated program의 분포는 암종에 따라 더 큰 차이를 보였다.
-
-**3. ISG15-associated TAM과 면역 생태계의 연관성**  
-Sample-level 분석에서 ISG15-associated TAM 비율은 lymphoid/NK compartment와 양의 상관을 보였다. 특히 T-cell proportion과 강한 상관관계가 관찰되었으며(r = 0.84, FDR-adjusted p < 0.05), C1QC- 및 SPP1-associated TAM에서는 다중검정 보정 후 유의한 연관이 확인되지 않았다. 이는 ISG15-associated TAM이 interferon-rich lymphoid immune context와 선택적으로 연관될 가능성을 시사한다.
-
-**4. Spatial niche 검증 진행 중**  
-Phase 2에서 확인한 TAM–immune ecosystem association이 실제 조직 내 공간적 공존 관계로 이어지는지 spatial transcriptomics 데이터를 이용해 검증하고 있다.
-
----
-
-## Study Design
-
-본 프로젝트는 공개 NSCLC scRNA-seq 데이터의 재현 분석에서 출발하여, TAM-associated transcriptional state의 분류, pan-cancer 재현성, sample-level immune ecosystem 및 spatial niche를 순차적으로 분석한다.
-
-**Phase 0**: scanpy tutorial 설명  
-**Phase 1**: NSCLC scRNA-seq 전처리 및 주요 면역세포 landscape 재구성  
-**Phase 2A**: 단핵구–대식세포 재분석 및 C1QC/SPP1/ISG15-associated state 평가  
-**Phase 2B**: DEG 및 pan-cancer 분석을 통한 전사적 특성과 재현성 검증  
-**Phase 2C**: Sample-level cell composition을 이용한 TAM–immune ecosystem 연관 분석  
-**Phase 3**: Spatial transcriptomics 기반 TAM spatial niche를 순차적으로 분석하고 TAM 내 보체–인터페론 program의 상호작용을 검증한다.
-**Phase 4**: TAM 내 complement(C1q)–interferon(ISG15/IFN) program 상호작용 분석 (진행중)
+## Background
+- Single-cell RNA sequencing(scRNA-seq)은 개별 세포 수준에서 유전자 발현을 측정한다.  
+- Tumor Microenvironment(TME)는 암세포와 면역세포, 기질세포가 공존하는 복잡한 생태계로, 면역치료 반응의 핵심 결정 인자로 주목받고 있다.  
+- 본 프로젝트는 TAM-associated transcriptional state를 세포 단위에서 탐색한 뒤 sample-level immune ecosystem 및 spatial niche와의 연결을 단계적으로 분석하는 것을 목표로 한다.
 
 ---
 
@@ -291,6 +237,8 @@ C1QC-associated TAM(vs B cell, r=0.538 / vs NK cell, r=-0.506), SPP1-associated 
 # Methodology
 
 ```
+## Methodology
+
 Phase 1 — 전처리 & Cell-type annotation
   GSE127465 → QC/Norm/HVG/PCA/Harmony/UMAP/Leiden
   → Broad annotation (Fig 1E marker) → MoMøDC 후보 추출
@@ -318,13 +266,10 @@ Phase 2c — Sample-level immune ecosystem (GSE127465)
 
      ▼
 
-Phase 3 — Spatial niche 분석 (E-MTAB-13530, NSCLC Visium)
-  Visium QC(UMI>800) → 20 sections 병합
-  → tumor-only reference 구축 (Zilionis 비면역 + Nguyen TAM 3종, 28,560 cells / 17 types)
-  → cell2location NB regression signature 학습 + spot별 q05 abundance 추정
-  → C1QC/SPP1/ISG15 TAM spatial distribution 시각화
-  → TAM간 co-localization 분석 (Spearman)
-  → NMF niche factor 정의 → spatial niche 해석
+Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
+  Visium QC → scRNA reference 기반 cell2location deconvolution
+  → C1QC/SPP1 TAM의 spatial distribution 추정
+  → 주변 조성·neighborhood 비교 → niche 해석
 ```
 ---
 
@@ -387,6 +332,13 @@ Phase 3 — Spatial niche 분석 (E-MTAB-13530, NSCLC Visium)
 
 ---
 
+# Pipeline Design (Phase 3 예정)
+
+Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이터셋 교체 시 파라미터 설정만으로 재실행 가능하도록 설계할 예정이다.
+현재는 `utils/` 패키지로 경로 관리 및 validation helper를 모듈화하였다.
+
+---
+
 # Tech Stack
 
 - Python - Scanpy, Harmony, pandas, matplotlib, seaborn, upsetplot
@@ -424,6 +376,27 @@ PCA, UMAP, Leiden 단계에는 `random_state=42`를 지정했으나, OS 및 패�
 
 ---
 
+## Branch Strategy
+
+| 브랜치 | 역할 |
+|--------|------|
+| main   | 최종 결과 |
+| dev    | 개발 브랜치 |
+| feature/* | 기능/실험 단위 |
+
+---
+
+## Commit Convention
+
+| 타입 | 설명 |
+|------|------|
+| feat | 기능 추가 |
+| analysis | 데이터 분석 |
+| fix | 버그 수정 |
+| refactor | 코드 개선 |
+| wip | 실험 중 |
+
+---
 # Project Structure
 
 ```
@@ -494,27 +467,15 @@ De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-smal
 - Visium spot QC (total UMI > 800), q05 abundance, cell2location deconvolution 프로토콜 참조
 - 본 프로젝트는 De Zuani의 자체 reference/명명축과 독립적으로, Nguyen(면역) + Zilionis(비면역) 기반 reference를 적용하여 동일 공간 생물학에 수렴하는지 검증
 
-**Phase 4 — complement–interferon crosstalk within TAM programs (literature-grounded hypothesis)**
-
-Sun L, Kees T, Roghanian A, et al. An SPP1-SOCS1 pathway constrains interferon responses in tumor-associated macrophages and shapes an immunosuppressive tumor microenvironment. Immunity. 2026;59(5):1422–1437.e9.
-- (main 가설 템플릿) TAM 내 program이 인터페론 반응의 억제자로 작동하는 회로의 선례 — 본 프로젝트의 "C1q가 IFN program의 brake인가" 가설을 SPP1 축과 병렬로 프레이밍하는 근거
-Lood C, Gullstrand B, Truedsson L, et al. C1q inhibits immune complex–induced interferon-α production in plasmacytoid dendritic cells: a novel link between C1q deficiency and systemic lupus erythematosus pathogenesis. Arthritis Rheum. 2009;60(10):3081–3090.
-- (main 가설 씨앗) C1q가 다른 세포(pDC)에서 IFN 생산을 억제한다는 방향성 있는 선행 근거 — TAM에서 C1q–IFN 상호배타성을 예측하는 출발점
-Wang Q, Yu Y, Ruan L, et al. Integrated single-cell and bulk transcriptomic analysis identifies a novel macrophage subtype associated with poor prognosis in breast cancer. Cancer Cell Int. 2025;25:119.
-- (foundation) SPP1·C1QA 이중양성 TAM 집단을 독립적으로 보고한 사례 — 본 프로젝트 mixed 집단의 실재성 검증 및 doublet/continuum 판별의 비교 기준
-
 ## Methods & tools
 - Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
 - Korsunsky I, et al. *Fast, sensitive and accurate integration of single-cell data with Harmony.* Nat Methods. 2019.
-- Kleshchevnikov V, et al. *Cell2location maps fine-grained cell types in spatial transcriptomics.* Nat Biotechnol. 2022.
-- Palla G, et al. *Squidpy: a scalable framework for spatial omics analysis.* Nat Methods. 2022.
+- Kleshchevnikov V, et al. *Cell2location maps fine-grained cell types in spatial transcriptomics.* Nat Biotechnol. 2022. (Phase 3 예정)
+- Palla G, et al. *Squidpy: a scalable framework for spatial omics analysis.* Nat Methods. 2022. (Phase 3 예정)
 
 ## Supporting / Interpretive references
 - Chu X, Zhang Y, Cheng S. Heterogeneity of tumor-infiltrating myeloid cells in era of single-cell genomics. Chin J Cancer Res. 2022;34(6):543–553.
 - Cheng S, Li Z, Gao R, et al. A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells. Cell. 2021;184(3):792–809.
-- Zheng X, Weigert A, Reu S, et al. Spatial Density and Distribution of Tumor-Associated Macrophages Predict Survival in Non-Small Cell Lung Carcinoma. Cancer Res. 2020;80(20):4414–4425.
-  - NSCLC에서 TAM subtype의 공간적 밀도/분포가 생존율의 독립적 예측 인자
-  - Phase 3 spatial niche 분석의 생물학적 동기
 
 ---
 

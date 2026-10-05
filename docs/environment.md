@@ -58,6 +58,7 @@ dependencies:
   - harmonypy
   - pip
   - pip:
+    - setuptools<82    # squidpy 설치 전 먼저: pkg_resources 문제 방지
     - scanpy==1.11.5
     - scipy==1.15.2
     - numpy==2.2.6
@@ -79,6 +80,7 @@ dependencies:
     - session-info2
     - upsetplot
     - openpyxl
+    - squidpy
 ```
 
 ## environment_cell2loc.yml
@@ -126,3 +128,8 @@ dependencies:
 | openpyxl | Excel 파일 입출력 |
 | cell2location | Bayesian spatial deconvolution (Phase 3) |
 | torch (cu121) | GPU 연산 (cell2loc 환경 전용) |
+| squidpy | Spatial transcriptomics neighborhood 분석 (Phase 3) |
+| setuptools | Spatial transcriptomics 공간 이웃 분석 및 niche 정량화 (Phase 3) |
+
+
+squidpy 설치 시 `setuptools<82` 선행 필요 — 상세 내용: Phase 3 트러블슈팅 Issue #6 참조

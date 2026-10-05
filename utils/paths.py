@@ -49,6 +49,7 @@ MODEL_P3 = Path('.') / 'models' / 'phase3'
 RAW_DIR = BASE_P3 / "raw"                                               # 섹션별 Space Ranger output (h5 + spatial/) — tumor 20 sections
 FILTERED_DIR = BASE_P3 / "filtered"                                     # 섹션별 QC(UMI>800) 통과 checkpoint (.h5ad)
 MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_merged.h5ad"                # 20섹션 병합 (spot-level, deconvolution 대상)
+FIN_MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_final_merged.h5ad"      # 20섹션에서 P11_t3/t4 제외 후 병합 (spot-level, deconvolution 대상) -> 총 18섹션(final)
 REF_H5AD = BASE_P3 / 'GSE127465_tumor_reference.h5ad'                   # cell2location reference: 면역(Nguyen anchor)+비면역(Zilionis), tumor-only, blood 제외
 SAMPLE_MAP_CSV= BASE_P3 / 'sample_to_library_tissue.csv'                # sample정수 → Library(p1t1) → tumor/blood 매핑표
 
@@ -58,6 +59,13 @@ C2L_MAP_DIR   = MODEL_P3 / 'c2l_map'                                    # Step B
 REF_SIG_H5AD  = BASE_P3 / 'reference_signatures.h5ad'                   # Step A: signature 추정 붙은 reference
 MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B: q05 cell abundance 매핑 최종 (Phase 3-03 입력)
 
+BASE_P3_PREPRO = Path('.') / 'dataset' / 'phase3' / 'prepro'
+PHASE3_MERGE_H5AD = BASE_P3_PREPRO / 'phase3_merge_GSE127465.h5ad'      # Phase3-01: raw data 병합본 (QC/normalization/feature selection/embedding 전)          
+P3_RAW_H5AD = BASE_P3_PREPRO / 'phase3_raw_GSE127465.h5ad'              # Phase3-01: raw data QC 후 FULL RAW 버전 (QC/normalization 후 / HVG 전)
+SCRNA_PRE = BASE_P3_PREPRO / 'GSE127465_scrna_prepro.h5ad'              # Phase3-01: niche분석용 전처리 broad cell | QC/normalization/feature selection/embedding
+SCRNA_PRE_FULL = BASE_P3_PREPRO / 'GSE127465_scrna_prepro_full.h5ad'    # Phase3-01: prepro 후 데이터 라벨 복원
+P3_MYELOID_H5AD = BASE_P3_PREPRO / 'phase3_myeloid_GSE127465.h5ad'      # Phase3-01: niche분석용 전처리 중 myeloid cell
+P3_REFERENCE_H5AD = BASE_P3_PREPRO / 'phase3_reference_GSE127465.h5ad'  # Phase3-01: 최종 reference (myeloid + non-immune) — cell2location reference로 사용
 
 # ------------------------------------------------------------------------------
 
@@ -65,6 +73,5 @@ MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B
 
 DOC_BASE = Path('.') / 'docs'
 DOC_XL = DOC_BASE / "results"
-DOC_REF = DOC_BASE / "refer"                                            # 참조 논문 supplementary 보관
+FIG_DIR = DOC_BASE / "figures"
 QC_SUMMARY_CSV = DOC_XL / "p3_qc_summary_before_filter.csv"             # Phase3 섹션별 필터 전 QC 요약 (spot/gene/median counts)
-DEG_SUP_S3 = DOC_REF / "cir-24-1255_table_s3_suppst3.xlsx"              # Supplementary Table S3 (DEGs of myeloid subtypes): C1QC / SPP1 / ISG15 TAM subtype marker set
