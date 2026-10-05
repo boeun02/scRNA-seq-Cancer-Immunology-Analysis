@@ -135,7 +135,7 @@ def batch_correction(adata, batch_key=BATCH_KEY, random_state=RANDOM_STATE, n_pc
     # Harmony batch correction
     pca_result = adata.obsm['X_pca'][:, :n_pcs]
     meta = adata.obs[[batch_key]]
-    ho = hm.run_harmony(pca_result, meta, batch_key=batch_key, random_state=random_state)
+    ho = hm.run_harmony(pca_result, meta, vars_use=batch_key, random_state=random_state)
     
     # Harmony의 z_corr는 버전에 따라 n_pcs, n_cells 형태로 변환할 수 있으므로 shape 검증 후 저장
     Z_corr = ho.Z_corr
@@ -162,13 +162,19 @@ def batch_correction(adata, batch_key=BATCH_KEY, random_state=RANDOM_STATE, n_pc
     - phase1과는 다르게 clustree라는 알고리즘도 고려해보았으나
       역시 broad하게 나눌 type에서 R까지 사용하여 분석하는 것은 과하다고 판단
     """
-def umap_and_clustering(adata, resolutions, n_pcs=14, random_state=RANDOM_STATE ):
+def umap_and_clustering(adata, resolutions, n_pcs=14, random_state=RANDOM_STATE, n_neighbors=15, key_prefix='leiden'):
     resolutions = [resolutions] if np.isscalar(resolutions) else list(resolutions)
     
-    sc.pp.neighbors(adata, use_rep='X_pca_harmony', n_neighbors=15, n_pcs=n_pcs)
+    sc.pp.neighbors(adata, use_rep='X_pca_harmony', n_neighbors=n_neighbors, n_pcs=n_pcs)
     sc.tl.umap(adata, random_state=random_state)
-    sc.tl.leiden(adata, resolution=resolution, random_state=random_state, key_added=f'leiden_{resolution}')
     
-    sc.pl.umap(adata, color=[f'leiden_{resolution}'])
+    keys=[]
+    for r in resolutions:
+        key = f'{key_prefix}_{r}'
+        sc.tl.leiden(adata, resolution=r, random_state=random_state, key_added=key)
+        keys.append(key)
+    
+    sc.pl.umap(adata, color=keys)
     
     return adata
+
