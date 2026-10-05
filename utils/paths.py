@@ -65,7 +65,7 @@ P3_RAW_H5AD = BASE_P3_PREPRO / 'phase3_raw_GSE127465.h5ad'              # Phase3
 SCRNA_PRE = BASE_P3_PREPRO / 'GSE127465_scrna_prepro.h5ad'              # Phase3-01: niche분석용 전처리 broad cell | QC/normalization/feature selection/embedding
 SCRNA_PRE_FULL = BASE_P3_PREPRO / 'GSE127465_scrna_prepro_full.h5ad'    # Phase3-01: prepro 후 데이터 라벨 복원
 P3_MYELOID_H5AD = BASE_P3_PREPRO / 'phase3_myeloid_GSE127465.h5ad'      # Phase3-01: niche분석용 전처리 중 myeloid cell
-
+P3_REFERENCE_H5AD = BASE_P3_PREPRO / 'phase3_reference_GSE127465.h5ad'  # Phase3-01: 최종 reference (myeloid + non-immune) — cell2location reference로 사용
 
 # ------------------------------------------------------------------------------
 
