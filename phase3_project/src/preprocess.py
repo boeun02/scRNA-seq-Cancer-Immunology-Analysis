@@ -136,9 +136,17 @@ def merge_filtered_checkpoints(raw_dir: Path = RAW_DIR, filtered_dir: Path = FIL
             raise FileNotFoundError(f"{section_id} not yet checkpointed at {fp}")
         filtered[section_id] = sc.read_h5ad(fp)
 
-    # inner join: 공통 gene만 유지. cell2location이 gene을 재선택하므로 임계 아님.
     merged = ad.concat(filtered, join="inner", label="section_id_batch", index_unique=None)
     merged.obs_names_make_unique()
+
+    # uns['spatial'] 복원 — ad.concat()은 섹션별 uns 키 충돌 시 드롭하므로 별도 복원 필요
+    spatial_dict = {}
+    for section_dir in section_dirs:
+        tmp = sc.read_visium(str(section_dir))
+        tmp.var_names_make_unique()
+        original_key = list(tmp.uns['spatial'].keys())[0]
+        spatial_dict[section_dir.name] = tmp.uns['spatial'][original_key]
+    merged.uns['spatial'] = spatial_dict
 
     save_path.parent.mkdir(parents=True, exist_ok=True)
     merged.write_h5ad(save_path)
