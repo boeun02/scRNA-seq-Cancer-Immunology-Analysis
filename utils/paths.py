@@ -59,7 +59,7 @@ C2L_MAP_DIR   = MODEL_P3 / 'c2l_map'                                    # Step B
 
 REF_SIG_H5AD  = BASE_P3 / 'reference_signatures.h5ad'                   # Step A: signature 추정 붙은 reference
 MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B: q05 cell abundance 매핑 (Phase 3-03 입력)
-MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped_fin.h5ad'                # Step B: q05 cell abundance 매핑 최종 (Phase 3-03 입력) - anndata h5ad는 컬럼명에 '/' 미허용 -> replace로 처리
+MAPPED_FIN_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped_fin.h5ad'                # Step B: q05 cell abundance 매핑 최종 (Phase 3-03 입력) - anndata h5ad는 컬럼명에 '/' 미허용 -> replace로 처리
 
 BASE_P3_PREPRO = Path('.') / 'dataset' / 'phase3' / 'prepro'
 PHASE3_MERGE_H5AD = BASE_P3_PREPRO / 'phase3_merge_GSE127465.h5ad'      # Phase3-01: raw data 병합본 (QC/normalization/feature selection/embedding 전)          
