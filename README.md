@@ -33,25 +33,19 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ---
 
-# Phase 1: GEO 데이터 전처리 및 Cell-Type Annotation
+# Phase 1: 전처리 및 Macrophage Input 구축
 
-GSE127465(폐암 tumor-infiltrating immune cells, 26 samples, 44,860 cells)를 QC → normalization → HVG selection → PCA → Harmony batch correction → UMAP → Leiden clustering(resolution=0.5, n_pcs=17, `random_state=42`)까지 처리한 뒤, 2단계로 myeloid identity를 정제하였다.
+GSE127465 (Zilionis 2019, NSCLC, inDrop; 26 samples, tumor + blood)를 QC 후 44,860 cells로 정리하고,
+표준 파이프라인(normalization → HVG → PCA → Harmony → Leiden)으로 broad cell type을 annotation하였다.
 
-### 1) Broad cell-type annotation
-원 논문 Figure 1E의 lineage marker(B cell: `CD19`, T cell: `CD3E`, NK cell: `NCR1`, Mono/Macrophage/DC: `CSF1R`, Neutrophil: `CSF3R`, pDC: `LILRA4`)를 이용해 coarse cluster를 broad cell type으로 annotation하였다.  
-일부 cluster는 서로 다른 lineage marker signal이 함께 관찰되어 단일 lineage로 강제 분류하지 않고 `Mixed myeloid`(CSF1R 중심 + 일부 CSF3R/LILRA4), `Mixed T/neutrophil-like`(CD3E + CSF3R)로 별도 유지하였다.
-
-전체 세포 분포: T cell 10,773 / Neutrophil-like 7,159 / Unresolved 6,565 / Mono/Macro/DC 4,803 / Mixed myeloid 4,766 / B cell 4,591 / Mixed T/neutrophil-like 4,060 / NK cell 2,143
+이후 Neutrophil-like를 포함한 myeloid 계열 cluster 4개(16,728 cells)를 후보로 넓게 추출해 재클러스터링하고,
+원 논문 Figure 5B의 reference state(hMono / hMac / hMonoDC) score로 `Mono_like` / `Mac_like` / `MonoDC_like`를 구분하였다.
+이때 Phase 2와 순환이 생기지 않도록 TAM subtype 핵심 유전자(C1QC, SPP1, ISG15 등)는 reference signature에서 제외하였다.
+최종 `Mac_like` 4,965 cells를 Phase 2 TAM subtype 분석의 input으로 사용하였다.
 
 ![Phase1 Broad Cell-Type Annotation](docs/figures/phase1_broad_celltype_annotation.png)
 
-### 2) MoMøDC candidate 재정제 (Mac_like 추출)
-Broad annotation의 목적은 macrophage를 바로 확정하는 것이 아니라, monocyte–macrophage–DC axis에 속할 가능성이 있는 candidate cluster(Leiden 1, 2, 3, 13)를 다음 refinement 단계로 전달하는 것이다.  
-해당 candidate를 별도로 subsetting하여 재클러스터링(resolution 0.3/0.5/0.7 비교 후 0.7 선택)한 뒤, 데이터의 원 논문 Figure 5B reference state(hMono1–3, hMonoDC, hMac1–9, hMacCyc) score를 계산하여 `Mono_like` / `Mac_like` / `MonoDC_like`로 세분화하였다.  
-이 중 `Mac_like`로 분류된 세포만 Phase 2 TAM subtype 분석의 input(`mac_input`)으로 사용하였다.
-
-![Phase1 MoMoDC Refinement](docs/figures/phase1_momdc_celltype_annotation.png)
-![Figure5B Reference State Score Dotplot](docs/figures/phase1_cluster_Figure5B_marker_dotplot.png)
+상세 (파라미터, 세포 분포, QC 임계값 검증): [phase1_scrna/README.md](phase1_scrna/README.md)
 
 ---
 
