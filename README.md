@@ -51,88 +51,83 @@ GSE127465 (Zilionis 2019, NSCLC, inDrop; 26 samples, tumor + blood)를 QC 후 44
 
 # Phase 2: Macrophage-Associated Immune State Analysis
 
-본 분석은 Nguyen et al. (Cancer Immunol Res, 2026)에서 보고된 pan-cancer macrophage lineage 분류 체계를 참조하여,  
-GSE127465 폐암 데이터에서 C1QC-, SPP1-, ISG15-associated TAM program의 전사적 특징을 탐색하고 별도 pan-cancer 데이터에서 관련 macrophage state distribution을 비교하였다.
+앵커 논문(Nguyen et al., *Cancer Immunol Res* 2026)의 pan-cancer macrophage lineage 분류를 참조하여,
+GSE127465 폐암 데이터에서 C1QC-, SPP1-, ISG15-associated TAM program의 전사적 특징을 탐색하고
+별도 pan-cancer 데이터에서 관련 macrophage state 분포를 비교하였다.
 
-> Reference: Nguyen TDT et al., Cancer Immunol Res 2026;14:350–66  
+> 데이터 원논문: Zilionis et al., *Immunity* 2019 (GSE127465) / 앵커 논문: Nguyen TDT et al., *Cancer Immunol Res* 2026;14:350–66
+
+---
+
+## 2a-1. 초기 TAM subtype calling
+
+Phase 1에서 정제된 `Mac_like` 세포(4,965 cells)만 대상으로 HVG(2,000, batch_key=sample) / PCA(n_pcs=10) / Harmony(sample) / Leiden을 다시 수행하였다. 전체 데이터 임베딩에서는 TAM subtype 신호가 major lineage 분산에 묻히기 때문이다.
+Leiden resolution은 0.1~0.7에서 silhouette score로 비교하였고(0.1이 가장 높지만 2개 cluster로 과도하게 coarse), fragmentation과의 균형을 고려해 **0.4(8개 cluster)** 를 선택하였다.
+
+앵커 논문 Table S3에서 avg_log2FC와 특이성(pct.1 − pct.2)을 기준으로 marker를 골라 gene-set score를 계산하고, 점수 절대값이 아닌 **cluster 간 순위**로 subtype을 매핑하였다(세트 크기가 4~8개로 달라 점수 스케일 차이를 피하기 위함).
+
+![Initial TAM Subtype Dotplot](docs/figures/phase2_tam_subtype_dotplot.png)
 
 ---
 
-## 초기 TAM subtype calling (Phase 2a-1)
+## 2a-2. DEG 기반 검증 및 최종 annotation
 
-Phase 1에서 정제된 `Mac_like` 세포(4,965 cells)만을 대상으로 HVG(n_top_genes=2000)/PCA(n_pcs=10)/Harmony(sample)/neighbors/UMAP/Leiden(resolution=0.4)을 다시 수행하였다. 전체 데이터 임베딩에서는 TAM subtype 신호가 major lineage 분산에 묻히기 때문이다.  
-Leiden resolution은 0.1~0.7 구간에서 silhouette score를 기준으로 비교하였으며(0.1이 가장 높지만 2개 cluster로 과도하게 coarse), fragmentation과의 균형을 고려하여 **resolution 0.4(8개 cluster)** 를 최종 선택하였다.
+### DEG-A: 각 subtype vs 나머지 macrophage
 
-앵커 논문(Nguyen 2026) Supplementary Table S3의 top marker gene 기반 gene-set score(C1QC_associated, Resting C1QC, Activated C1QC, SPP1_associated, ISG15/interferon)를 계산하고, score 절대값이 아닌 **cluster 간 rank 비교**로 각 cluster를 subtype에 매핑하였다.
+각 cluster의 DEG 상위 50개(Wilcoxon, upregulated)와 앵커 논문 Table S3 signature(각 상위 25개)의 overlap을 hypergeometric test로 평가하였다.
 
-![Phase2a Initial TAM Subtype Dotplot](docs/figures/phase2_tam_subtype_dotplot.png)
-![Phase2a Initial TAM Subtype Annotation](docs/figures/phase2_tam_subtype_annotation.png)
+| Subtype | Best-matched signature | Overlap | p | 초기 calling marker 제외 후 | p |
+|---|---|---:|---:|---:|---:|
+| C1QC-associated TAM | Activated C1QC+ | 14 / 25 | 7.1e-36 | 7 / 17 | 4.3e-17 |
+| SPP1-associated TAM | SPP1+ | 8 / 25 | 2.4e-18 | 6 / 20 | 8.2e-14 |
+| ISG15-associated TAM | ISG15+ | 15 / 25 | 4.5e-39 | 11 / 20 | 3.6e-28 |
+| FCN1+ monocyte-like | — | 0 / 25 | — | — | — |
 
----
-## 재현 결과 (Phase 2a-2 — GSE127465 폐암)
+(universe = 41,861 genes, 우연 기대 overlap ≈ 0.02–0.03개. universe를 macrophage 발현 유전자 27,761개로 바꿔도 결론 동일)
 
-### DEG 기반 검증 및 최종 annotation (DEG-A)
+**순환 검증:** 초기 calling에 사용한 marker 21개는 이름을 붙일 때 쓴 유전자라 DEG에서 다시 나오는 것이 당연하다. 이를 DEG 리스트·signature·universe에서 모두 제외해도 overlap은 기대값을 크게 상회하여, 선택한 marker 밖에서도 앵커 논문과 같은 program이 관찰됨을 확인하였다.
 
-각 cluster의 top 50 DEG(Wilcoxon, vs-rest)와 앵커 논문(Nguyen 2026) Supplementary Table S3의 TAM subtype-specific DEG signature(subtype별 top 25 유전자) 간 overlap을 계산하여 초기 annotation을 검증하였다.
+**재해석된 population**
+- **FCN1+ monocyte-like / inflammatory myeloid** (초기 `Unresolved TAM-like`): 4개 TAM signature 어느 것과도 overlap이 없었고, 상위 DEG(FCN1, S100A12, S100A8, CX3CR1, SELL)가 monocyte-like program을 보여 canonical TAM 비교에서 제외하였다.
+- **FABP4⁺ tMac7-like macrophage** (초기 `C1QC/SPP1 mixed-program TAM candidate`): 상위 DEG가 C1QC/SPP1 program이 아니라 FABP4, GPD1, MME, PCOLCE2, RBP4, MARCO 등 폐포 대식세포 계열 marker였다. 데이터 원논문 저자 라벨과 대조한 결과 이 집단의 75%가 tMac7이었고, 저자 tMac7의 74%가 이 집단으로 분류되었다. C1QC/SPP1의 중간 상태가 아닌 별개 집단으로 재해석하였다.
+- **ISG15-associated TAM** (초기 candidate): ISG15+ signature와 15/25 overlap으로 candidate 표기를 제거하였다. 저자 tMac9의 73%가 이 집단으로 분류되었으며, 나머지 세포는 주로 저자 tMac3·tMac8 유래였다.
 
-| Subtype | Best-matched paper signature | Overlap | Ratio | 대표 유전자 |
-|---|---|---:|---:|---|
-| C1QC-associated TAM | Activated C1QC+ TAMs | 14 / 25 | 56.0% | SELENOP, PLTP, FOLR2, APOE, SLC40A1, C1QA, LGMN, C1QB |
-| SPP1-associated TAM | SPP1+ TAMs | 8 / 25 | 32.0% | SPP1, CLEC5A, RGCC, FBP1, FABP5, CSTB, C15orf48, CD9 |
-| ISG15-associated TAM | ISG15+ TAMs | 15 / 25 | 60.0% | CXCL10, CXCL11, CXCL9, GBP1, IDO1, GBP5, GBP4, CD40 |
-| C1QC/SPP1 mixed-program TAM candidate | SPP1+ TAMs (약한 overlap) | 3 / 25 | 12.0% | MARCO, FN1, INHBA |
-| FCN1+ monocyte-like / inflammatory myeloid population | — (no matched signature) | 0 / 25 | 0.0% | FCN1, S100A12, CFP, CX3CR1, LYZ, SELL, S100A8 |
+### DEG-B: canonical TAM 간 직접 비교
 
-이 검증 과정에서 두 population이 재해석되었다.
-- 초기 `Unresolved TAM-like` cluster는 4종 reference signature 어디와도 overlap이 없었으며, 대표 DEG(FCN1, S100A12, CFP, CX3CR1, SELL, S100A8)가 monocyte-like/inflammatory myeloid 특성을 명확히 보여 **`FCN1+ monocyte-like / inflammatory myeloid population`** 으로 최종 명명하고, 이후 canonical TAM 비교 대상에서 제외하였다.
-- 초기 `ISG15-associated TAM candidate`는 ISG15+ TAM reference와 60.0%의 높은 overlap을 보여 candidate 표기를 제거하고 **`ISG15-associated TAM`으로 최종 확정**하였다. 단일 폐암 데이터(GSE127465) 내에서도 refined `Mac_like` subset 재클러스터링 후에는 ISG15-associated TAM이 독립 cluster로 명확하게 분리되었으며(위 초기 annotation 단계 기준), pan-cancer 데이터(GSE154763)에서도 별도로 재현을 확인하였다(Phase 2b).
+C1QC, SPP1, ISG15-associated TAM 3개만 pairwise로 직접 비교(Wilcoxon)하여, DEG-A에서 본 차이가 다른 TAM과의 직접 비교에서도 유지되는지 확인하였다.
 
-(overlap 수치는 [docs/results/tam_signature_overlap_best.csv](docs/results/tam_signature_overlap_best.csv), [tam_signature_overlap_all.csv](docs/results/tam_signature_overlap_all.csv)에 근거)
+| Comparison | Best-matched signature | Overlap |
+|---|---|---:|
+| C1QC > SPP1 | Resting C1QC+ | 12 / 25 |
+| SPP1 > C1QC | SPP1+ | 8 / 25 |
+| C1QC > ISG15 | Activated C1QC+ | 9 / 25 |
+| ISG15 > C1QC | ISG15+ | 15 / 25 |
+| SPP1 > ISG15 | SPP1+ | 11 / 25 |
+| ISG15 > SPP1 | ISG15+ | 10 / 25 |
 
-![Phase2a-2 Final TAM Signature Dotplot](docs/figures/phase2_02_tam_subtype_signature_dotplot.png)
-![Phase2a-2 Final TAM Annotation](docs/figures/phase2_02_tam_subtype_final_annotation.png)
-
-C1QC-associated TAM, SPP1-associated TAM, ISG15-associated TAM이 동일한 TAM subset 내에서 직접 비교했을 때도 서로 구별되는 transcriptional program을 보이는지 검증한다.  
-분석 대상은 위 세개의 cannonical state로 제한하고 C1QC/SPP1 mixed-program TAM과 FCN1+ monocyte-like / inflammatory myeloid population은 canonical TAM state 간 차이를 명확히 보기 위해 제외하였다.
-
-### Canonical TAM state 간 직접 비교 (DEG-B)
-
-C1QC-associated TAM, SPP1-associated TAM, ISG15-associated TAM(mixed-program candidate 및 FCN1+ population 제외) 3개 canonical state를 pairwise로 직접 비교(Wilcoxon)하여, vs-rest DEG(DEG-A)에서 확인된 transcriptional 차이가 직접 비교에서도 유지되는지 검증하였다.
-
-| Comparison | Reference signature | Overlap | Ratio |
-|---|---|---:|---:|
-| C1QC-associated TAM > SPP1-associated TAM | Resting C1QC+ TAMs | 12 / 25 | 48.0% |
-| SPP1-associated TAM > C1QC-associated TAM | SPP1+ TAMs | 8 / 25 | 32.0% |
-| C1QC-associated TAM > ISG15-associated TAM | Activated C1QC+ TAMs | 9 / 25 | 36.0% |
-| ISG15-associated TAM > C1QC-associated TAM | ISG15+ TAMs | 15 / 25 | 60.0% |
-| SPP1-associated TAM > ISG15-associated TAM | SPP1+ TAMs | 11 / 25 | 44.0% |
-| ISG15-associated TAM > SPP1-associated TAM | ISG15+ TAMs | 10 / 25 | 40.0% |
-
-3개 canonical TAM state는 pairwise 직접 비교에서도 각자의 reference signature와 가장 높은 overlap을 보여, vs-rest 기준으로 확인된 transcriptional 분리가 직접 비교에서도 유지됨을 확인하였다.
+모든 비교에서 각 subtype은 자기 signature와 가장 많이 겹쳤다. C1QC는 비교 상대에 따라 best-match가 Activated ↔ Resting으로 바뀌어, 이 데이터에서는 두 program이 분리되지 않는다고 보고 C1QC-associated TAM으로 통합하였다.
 
 ![DEG-B Direct Comparison Heatmap](docs/figures/phase2_02_Canonical_TAM_state_direct_comparison_heatmap.png)
-![DEG-B Direct Comparison Barplot](docs/figures/phase2_02_Canonical_TAM_state_direct_comparison_barplot.png)
 
 ---
 
 ### Final annotation summary
 
-| 최종 subtype (`tam_subtype_final`) | 특징 | 세포 수 | 비율 |
-|---|---|---:|---:|
-| C1QC-associated TAM | Activated C1QC+ TAM signature와 가장 높은 overlap(56.0%) | 2,012 | 40.52% |
-| SPP1-associated TAM | SPP1+ TAM signature 재현(32.0%) | 1,358 | 27.35% |
-| FCN1+ monocyte-like / inflammatory myeloid population | 4종 reference TAM signature 모두 overlap 없음(0%), monocyte-like/inflammatory 특성 | 1,061 | 21.37% |
-| C1QC/SPP1 mixed-program TAM candidate | 두 axis가 약하게 혼재, 특정 signature와 강한 overlap 없음 | 273 | 5.50% |
-| ISG15-associated TAM | ISG15+ TAM signature와 가장 높은 overlap(60.0%); 단일 NSCLC 데이터에서도 독립 cluster로 분리 확인 | 261 | 5.26% |
+| 최종 라벨 (`tam_subtype_revised`) | 세포 수 | 비율 |
+|---|---:|---:|
+| C1QC-associated TAM | 2,012 | 40.5% |
+| SPP1-associated TAM | 1,358 | 27.4% |
+| FCN1+ monocyte-like / inflammatory myeloid | 1,061 | 21.4% |
+| FABP4⁺ tMac7-like macrophage | 273 | 5.5% |
+| ISG15-associated TAM | 261 | 5.3% |
 
-(총 4,965 cells, Phase 1 `Mac_like` subset 기준. 기존 myeloid subset 전체가 아니라, MoMøDC refinement를 거친 macrophage-committed 세포만 포함하는 값으로 이전 버전과 모수 자체가 다르다.)
+(총 4,965 cells. 재명명 라벨은 `GSE127465_mac_phase2a_deg_revised.h5ad`에 별도 컬럼으로 저장. Phase 2c·3은 기존 `tam_subtype_final` 기준)
 
-![Final TAM_subtype](추후 첨부)
-
---> 여기까지 수정 사항 남음 deg쪽 추가 검증 필요해서 거기 하고 마저 이어 진행
-deg쪽에 코드 정리 후 검증 파워 추가해서 진행
-폐포대식세포로 cluster 수정 할수도있음 -> 기존거 안건들고 그냥 새로 하나 경로 추가해서 만드는게 나을듯
-
+### 한계
+- DEG는 세포 단위 Wilcoxon이라 p값이 환자 수준 효과를 반영하지 않는다 (pseudoreplication; Squair 2021 *Nat Commun*).
+- hypergeometric은 유전자 간 독립을 가정하지만 같은 신호로 함께 움직이는 유전자가 있어 p값의 절대 크기는 과장될 수 있다.
+- C1QC 상위 DEG에 해리 스트레스 관련 즉시초기유전자(EGR1, JUN, FOS)가 포함된다 (van den Brink 2017 *Nat Methods*).
+- ISG15-associated TAM은 261 cells로 작다.
 ---
 
 ## Sample-level TAM composition & TME 구성 분석 (Phase 2a-3)
