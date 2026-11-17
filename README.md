@@ -122,6 +122,7 @@ C1QC, SPP1, ISG15-associated TAM 3개만 pairwise로 직접 비교(Wilcoxon)하�
 | ISG15-associated TAM | 261 | 5.3% |
 
 (총 4,965 cells. 재명명 라벨은 `GSE127465_mac_phase2a_deg_revised.h5ad`에 별도 컬럼으로 저장. Phase 2c·3은 기존 `tam_subtype_final` 기준)
+![Final TAM annotation](docs/figures/phase2_02_tam_subtype_revised_umap.png)
 
 ### 한계
 - DEG는 세포 단위 Wilcoxon이라 p값이 환자 수준 효과를 반영하지 않는다 (pseudoreplication; Squair 2021 *Nat Commun*).
