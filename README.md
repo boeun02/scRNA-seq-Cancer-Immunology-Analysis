@@ -56,19 +56,14 @@ GSE127465 폐암 데이터에서 C1QC-, SPP1-, ISG15-associated TAM program의 �
 
 > Reference: Nguyen TDT et al., Cancer Immunol Res 2026;14:350–66  
 
-### Pipeline Correction Note
-Phase 2 분석 중 `adata.raw`가 HVG selection 이후 시점에 백업되어, DEG 분석에 사용된 expression matrix의 gene coverage가 의도치 않게 축소된 상태였음을 확인하였다.
-이를 수정하여 log-normalization 단계의 전체 gene(41,861개)을 보존한 matrix(`use_raw=True`) 기준으로 DEG 분석을 재실행하였으며, 본 README의 수치는 수정 후 결과를 반영한다.
-수정 전후 결과 비교는 [phase1_scrna/03_troubleshooting_log.ipynb](phase1_scrna/03_troubleshooting_log.ipynb), [phase2_analysis/06_troubleshooting_log.ipynb](phase2_analysis/06_troubleshooting_log.ipynb)에 기록되어 있다.
-
 ---
 
 ## 초기 TAM subtype calling (Phase 2a-1)
 
-Phase 1에서 정제된 `Mac_like` 세포(4,965 cells)만을 대상으로 HVG/PCA/Harmony/neighbors/UMAP/Leiden을 다시 수행하였다. 전체 데이터 임베딩에서는 TAM subtype 신호가 major lineage 분산에 묻히기 때문이다.  
+Phase 1에서 정제된 `Mac_like` 세포(4,965 cells)만을 대상으로 HVG(n_top_genes=2000)/PCA(n_pcs=10)/Harmony(sample)/neighbors/UMAP/Leiden(resolution=0.4)을 다시 수행하였다. 전체 데이터 임베딩에서는 TAM subtype 신호가 major lineage 분산에 묻히기 때문이다.  
 Leiden resolution은 0.1~0.7 구간에서 silhouette score를 기준으로 비교하였으며(0.1이 가장 높지만 2개 cluster로 과도하게 coarse), fragmentation과의 균형을 고려하여 **resolution 0.4(8개 cluster)** 를 최종 선택하였다.
 
-데이터의 원논문 Supplementary Table S3 marker set 기반 gene-set score(C1QC_associated, Resting C1QC, Activated C1QC, SPP1_associated, ISG15/interferon)를 계산하고, score 절대값이 아닌 **cluster 간 rank 비교**로 각 cluster를 subtype에 매핑하였다.
+앵커 논문(Nguyen 2026) Supplementary Table S3의 top marker gene 기반 gene-set score(C1QC_associated, Resting C1QC, Activated C1QC, SPP1_associated, ISG15/interferon)를 계산하고, score 절대값이 아닌 **cluster 간 rank 비교**로 각 cluster를 subtype에 매핑하였다.
 
 ![Phase2a Initial TAM Subtype Dotplot](docs/figures/phase2_tam_subtype_dotplot.png)
 ![Phase2a Initial TAM Subtype Annotation](docs/figures/phase2_tam_subtype_annotation.png)
@@ -78,7 +73,7 @@ Leiden resolution은 0.1~0.7 구간에서 silhouette score를 기준으로 비�
 
 ### DEG 기반 검증 및 최종 annotation (DEG-A)
 
-각 cluster의 top 50 DEG(Wilcoxon, vs-rest)와 논문 Supplementary Table S3의 TAM subtype-specific DEG signature(subtype별 top 25 유전자) 간 overlap을 계산하여 초기 annotation을 검증하였다.
+각 cluster의 top 50 DEG(Wilcoxon, vs-rest)와 앵커 논문(Nguyen 2026) Supplementary Table S3의 TAM subtype-specific DEG signature(subtype별 top 25 유전자) 간 overlap을 계산하여 초기 annotation을 검증하였다.
 
 | Subtype | Best-matched paper signature | Overlap | Ratio | 대표 유전자 |
 |---|---|---:|---:|---|
@@ -131,6 +126,12 @@ C1QC-associated TAM, SPP1-associated TAM, ISG15-associated TAM(mixed-program can
 | ISG15-associated TAM | ISG15+ TAM signature와 가장 높은 overlap(60.0%); 단일 NSCLC 데이터에서도 독립 cluster로 분리 확인 | 261 | 5.26% |
 
 (총 4,965 cells, Phase 1 `Mac_like` subset 기준. 기존 myeloid subset 전체가 아니라, MoMøDC refinement를 거친 macrophage-committed 세포만 포함하는 값으로 이전 버전과 모수 자체가 다르다.)
+
+![Final TAM_subtype](추후 첨부)
+
+--> 여기까지 수정 사항 남음 deg쪽 추가 검증 필요해서 거기 하고 마저 이어 진행
+deg쪽에 코드 정리 후 검증 파워 추가해서 진행
+폐포대식세포로 cluster 수정 할수도있음 -> 기존거 안건들고 그냥 새로 하나 경로 추가해서 만드는게 나을듯
 
 ---
 
