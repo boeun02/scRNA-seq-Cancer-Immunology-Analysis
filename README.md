@@ -131,7 +131,7 @@ C1QC, SPP1, ISG15-associated TAM 3개만 pairwise로 직접 비교(Wilcoxon)하�
 - ISG15-associated TAM은 261 cells로 작다.
 ---
 
-## Sample-level TAM composition & TME 구성 분석 (Phase 2a-3)
+## 2a-3. Sample-level TAM composition & TME 구성 분석
 
 `tam_subtype_final` 기준으로 sample별 TAM composition을, `broad_celltype` 기준으로 전체 TME composition을 각각 계산하여 비교하였다.
 
