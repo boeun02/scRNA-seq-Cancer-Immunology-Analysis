@@ -59,7 +59,7 @@ GSE127465 폐암 데이터에서 C1QC-, SPP1-, ISG15-associated TAM program의 �
 
 ---
 
-## 2a-1. 초기 TAM subtype calling
+## Phase 2a-1. 초기 TAM subtype calling
 
 Phase 1에서 정제된 `Mac_like` 세포(4,965 cells)만 대상으로 HVG(2,000, batch_key=sample) / PCA(n_pcs=10) / Harmony(sample) / Leiden을 다시 수행하였다. 전체 데이터 임베딩에서는 TAM subtype 신호가 major lineage 분산에 묻히기 때문이다.
 Leiden resolution은 0.1~0.7에서 silhouette score로 비교하였고(0.1이 가장 높지만 2개 cluster로 과도하게 coarse), fragmentation과의 균형을 고려해 **0.4(8개 cluster)** 를 선택하였다.
@@ -70,7 +70,7 @@ Leiden resolution은 0.1~0.7에서 silhouette score로 비교하였고(0.1이 �
 
 ---
 
-## 2a-2. DEG 기반 검증 및 최종 annotation
+## Phase 2a-2. DEG 기반 검증 및 최종 annotation
 
 ### DEG-A: 각 subtype vs 나머지 macrophage
 
@@ -131,7 +131,7 @@ C1QC, SPP1, ISG15-associated TAM 3개만 pairwise로 직접 비교(Wilcoxon)하�
 - ISG15-associated TAM은 261 cells로 작다.
 ---
 
-## 2a-3. Sample-level TAM composition & TME 구성 분석
+## Phase 2a-3. Sample-level TAM composition & TME 구성 분석
 
 `tam_subtype_final` 기준으로 sample별 TAM composition을, `broad_celltype` 기준으로 전체 TME composition을 계산하고, 각 sample의 조직(tumor/blood)과 환자 정보에 매핑하여 비교하였다.
 annotation 이후의 비율 계산이므로 이 단계에서 새로운 상태가 발견되지는 않으며, 목적은 정의된 subtype이 sample과 환자에 따라 어떻게 분포하는지 확인하는 것이다.
@@ -159,7 +159,7 @@ annotation 이후의 비율 계산이므로 이 단계에서 새로운 상태가
 
 ---
 
-## Phase 2b. Pan-cancer TAM subtype validation ( Data — GSE154763, 8개 암종)
+## Phase 2b. Pan-cancer TAM subtype validation (Data — GSE154763, 8개 암종)
 
  GSE154763은 이미 myeloid cell subset과 MajorCluster annotation이 제공된 pan-cancer datset이다.  
 따라서 본 단계에서는 raw count 기반 QC, normalization, clustering을 새로 수행하지 않고, 제공된 normalized expression matrix와 cell type annotation을 활용하였다.
@@ -287,14 +287,12 @@ Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
 | ArrayExpress (EBI) | E-MTAB-13526 | NSCLC scRNA-seq (De Zuani et al. 2024, spatial과 matched) | Phase 3 (optional) |
 
 ## GSE127465 다운로드 방법
-
 1. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE127465 접속
 2. 아래 파일 다운로드:
    - GSE127465_RAW.tar
 3. 압축 풀고 dataset/raw 폴더에 위치
 
 ## GSE154763 다운로드 방법
-
 1. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE154763 접속
 2. 아래 파일 다운로드:
    - ESCA, KIDNEY, LYM, MYE, OV-FTC, PAAD, THCA, UCEC
@@ -333,9 +331,9 @@ Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
 
 ---
 
-# Pipeline Design (Phase 3 예정)
+# Pipeline Design
 
-Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이터셋 교체 시 파라미터 설정만으로 재실행 가능하도록 설계할 예정이다.
+Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이터셋 교체 시 파라미터 설정만으로 재실행 가능하도록 설계했다.
 현재는 `utils/` 패키지로 경로 관리 및 validation helper를 모듈화하였다.
 
 ---
@@ -343,8 +341,8 @@ Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이�
 # Tech Stack
 
 - Python - Scanpy, Harmony, pandas, matplotlib, seaborn, upsetplot
-- Spatial analysis 예정 - Squidpy, cell2location 또는 RCTD
-- Jupyter Notebook
+- Spatial analysis - Squidpy, cell2location
+- Jupyter Notebook, google Colab
 
 ---
 
@@ -462,6 +460,10 @@ Zilionis R, Engblom C, Pfirschke C, et al. *Single-cell transcriptomics of human
 **Phase 2 — TAM subtype 정의 앵커**
 Nguyen TDT, Lee AJ, Park HJ, et al. *Pan-Cancer Single-Cell RNA Sequencing Analysis Refines Multi-Origin Monocyte and Macrophage Lineages.* Cancer Immunol Res. 2026;14:350–366.
 - Supplementary Table S3 (DEGs of myeloid subtypes): C1QC / SPP1 / ISG15 TAM subtype marker set
+- Phase 2b pan-cancer 검증: 앵커 논문이 Set 1으로 사용한 GSE154763(8개 암종 myeloid)을 동일하게 사용하고, [전처리 / 분석 방식]을 참조
+
+**Phase 2b — pan-cancer 데이터 출처**
+Cheng S, Li Z, Gao R, et al. *A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells.* Cell. 2021;184(3):792–809.e23. (GSE154763)
 
 **Phase 3 — spatial 원논문 (E-MTAB-13530 / E-MTAB-13526)**
 De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-small cell lung cancer.* Nat Commun. 2024. (PMC11116453)
@@ -477,8 +479,3 @@ De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-smal
 ## Supporting / Interpretive references
 - Chu X, Zhang Y, Cheng S. Heterogeneity of tumor-infiltrating myeloid cells in era of single-cell genomics. Chin J Cancer Res. 2022;34(6):543–553.
 - Cheng S, Li Z, Gao R, et al. A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells. Cell. 2021;184(3):792–809.
-
----
-
-# Notes
-- 바이오 용어 단어장: See [docs/bioinformatics_concepts.md](docs/bioinformatics_concepts.md)
