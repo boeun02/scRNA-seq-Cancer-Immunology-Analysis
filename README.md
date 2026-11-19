@@ -133,23 +133,33 @@ C1QC, SPP1, ISG15-associated TAM 3개만 pairwise로 직접 비교(Wilcoxon)하�
 
 ## 2a-3. Sample-level TAM composition & TME 구성 분석
 
-`tam_subtype_final` 기준으로 sample별 TAM composition을, `broad_celltype` 기준으로 전체 TME composition을 각각 계산하여 비교하였다.
+`tam_subtype_final` 기준으로 sample별 TAM composition을, `broad_celltype` 기준으로 전체 TME composition을 계산하고, 각 sample의 조직(tumor/blood)과 환자 정보에 매핑하여 비교하였다.
+annotation 이후의 비율 계산이므로 이 단계에서 새로운 상태가 발견되지는 않으며, 목적은 정의된 subtype이 sample과 환자에 따라 어떻게 분포하는지 확인하는 것이다.
 
-- 대부분의 sample에서 C1QC-associated TAM이 가장 높은 비율로 관찰되었으며, sample 간 heterogeneity가 뚜렷하였다.
-- **Myeloid-rich sample (23, 24)**: 전체 TME에서 Mono/Macro/DC + Mixed myeloid 비중이 높고, canonical TAM count도 가장 풍부하였다(sample 23: C1QC-associated TAM 365 / SPP1-associated TAM 209, sample 24: C1QC-associated TAM 350 / SPP1-associated TAM 189).
-- **Neutrophil/inflammatory-dominant sample (4, 5, 6, 9, 13, 17, 22, 25)**: 전체 TME가 Neutrophil-like / Mixed T-neutrophil-like 중심이며, macrophage/myeloid 구획은 거의 전부 FCN1+ monocyte-like / inflammatory myeloid population으로 구성되어 canonical TAM이 사실상 관찰되지 않았다.
-- **B cell-rich sample (10, 11, 12)**: 전체 TME는 B cell 우세하지만, macrophage 구획 내에서는 C1QC-associated TAM이 SPP1-associated TAM보다 우세하였다.
-- **Mixed immune sample (18–21)**: T/B/myeloid가 함께 관찰되며, sample 18은 FCN1+ inflammatory myeloid도 canonical TAM과 함께 상당 비중 존재하였다.
-- **Balanced sample (0–3)**: T cell + Mono/Macro/DC + Mixed myeloid가 균형 있게 관찰되며, C1QC-/SPP1-associated TAM이 모두 존재하였다.
+**blood 샘플 (negative control)**
+- blood 샘플 8개(p1b1–3, p2b1, p3b1, p4b1, p6b1, p7b1)는 broad 수준에서 Neutrophil-like와 NK cell이 두드러지고 Mono/Macro/DC(0–15개)와 Unresolved(2–9개)가 거의 없었으며, macrophage subset에 들어온 소수의 세포는 98–100%가 FCN1+ monocyte-like였다.
+- annotation에는 조직 정보를 쓰지 않았으므로, 이는 broad lineage annotation이 tumor/blood 차이와 일관됨을 보여주는 독립적인 확인이다. blood 샘플은 TME가 아니므로 TAM composition 해석에서 제외한다.
+- FCN1+ monocyte-like 1,061개 중 blood 유래는 약 27%이고, 나머지는 tumor 샘플에서 관찰되었다.
 
-이 결과는 sample 간 TAM subtype 차이가 macrophage subset 내부의 annotation 문제가 아니라 전체 TME immune composition의 차이와 연결되어 있음을 시사하며, 이 관계를 통계적으로 검증한 것이 아래 Phase 2c이다.
+**tumor 샘플: 환자 간 차이**
+- tumor 샘플은 환자 7명(p1–p7)에서 18개이며, 같은 환자의 샘플끼리는 broad composition과 TAM composition이 거의 같았다. 따라서 샘플 간 차이의 대부분은 환자 간 차이다.
+- broad 구성: p3는 B cell 비중이 높았고, p7은 Mono/Macro/DC·Mixed myeloid 비중이 높았다.
+- TAM 구성: C1QC-associated TAM이 대부분 환자에서 가장 많았고, p1은 SPP1-associated TAM이 비슷하거나 약간 높았다. ISG15-associated TAM은 p4에서만 약 20%였고 나머지 환자는 2–10%였다. C1QC/SPP1 mixed-program candidate(= FABP4⁺ tMac7-like, 2a-2 참고)는 환자별로 약 1–10%였다.
+- p2 tumor 샘플 2개는 macrophage가 12, 13개뿐이라 비율 해석에서 제외한다.
 
 ![Overall TME Broad Cell-Type Composition](docs/figures/phase2_03_overall_tme_broad_celltype_composition_plot.png)
 ![TAM Subtype Composition Stacked Bar Plot](docs/figures/phase2_03_tam_subtype_composition_stackedbarplot.png)
+(두 그림 모두 blood 샘플을 포함한 26개 sample 기준)
+
+**한계와 다음 단계로의 연결**
+- **독립 단위:** 독립 단위는 tumor 샘플이 아니라 환자(유효 6명: p1, p3–p7)다. 이 composition을 입력으로 하는 Phase 2c 상관 분석에서 이 문제를 함께 다룬다.
+- **분모 문제:** broad 비율의 분모에 Unresolved(종양·상피세포 포함)가 들어 있어, 종양세포가 많은 샘플은 면역세포 비율이 낮게 보일 수 있다. 같은 종류의 문제(비율·양이 분모에 따라 흔들림)는 Phase 2c(비율 간 상관)와 Phase 3(spot 단위 TAM 양이 대식세포 밀도에 따라 함께 변함)에서도 나타나며, Limitations에서 함께 정리한다.
+- **시각적 비교:** broad composition과 TAM composition의 대응은 그림으로 비교한 것이며, 통계적 관계는 Phase 2c에서 검정한다.
+- **임상 정보 없음:** 생존, 치료 반응 정보가 없어 예후와 연결할 수 없다.
 
 ---
 
-## Pan-cancer TAM subtype validation (Phase 2b — GSE154763, 8개 암종)
+## Phase 2b. Pan-cancer TAM subtype validation ( Data — GSE154763, 8개 암종)
 
  GSE154763은 이미 myeloid cell subset과 MajorCluster annotation이 제공된 pan-cancer datset이다.  
 따라서 본 단계에서는 raw count 기반 QC, normalization, clustering을 새로 수행하지 않고, 제공된 normalized expression matrix와 cell type annotation을 활용하였다.
