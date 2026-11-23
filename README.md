@@ -205,30 +205,42 @@ score경향은 대체로 annotation과 일치했고 A의 subtype 매핑을 뒷�
 
 ---
 
-## 다암종 확장을 넘어: Sample-level Immune Ecosystem 상관 분석 (Phase 2c — GSE127465)
+## Phase 2c. Sample-level Immune Ecosystem 상관 분석 (Data — GSE127465)
 
 Phase 2a에서는 macrophage/TAM subset 내부의 subtype을, Phase 2b에서는 pan-cancer 코호트에서의 재현성을 확인하였다. Phase 2c에서는 질문을 sample level로 확장하여, **sample별 TAM/myeloid subtype composition 차이가 전체 TME broad immune cell composition과 통계적으로 연결되는지**를 검증하였다.
 
 **분석 대상 및 방법**
-- 26개 sample 중 canonical TAM이 거의 관찰되지 않거나(sample 4, 5, 9, 13, 17, 22, 25) macrophage/myeloid 구획이 대부분 FCN1+ inflammatory myeloid로 구성된 sample(6, 9), macrophage/myeloid cell count가 너무 적은 sample(13, 17, 22)을 제외하여 **18개 valid sample**을 정의하였다.
-- 여기에 macrophage/myeloid cell count가 30 미만인 sample(7, 8)을 추가로 제외하여 **최종 16개 sample**을 상관분석 대상으로 사용하였다.
+- 26개 sample 중 blood 샘플 8개(4, 5, 6, 9, 13, 17, 22, 25)와 canonical TAM이 각각 8개 9개인 sample(7, 8)을 추가로 제외하여 **최종 16개 sample**을 상관분석 대상으로 사용하였다.
 - TAM/myeloid subtype 5종(C1QC-/SPP1-/ISG15-associated TAM, mixed-program candidate, FCN1+ inflammatory myeloid) × broad immune cell type 7종(B cell, T cell, NK cell, Neutrophil-like, Mixed T/neutrophil-like, Mono/Macro/DC, Mixed myeloid) = **35개 조합**에 대해 **Spearman correlation**을 계산하였다. `Unresolved` population은 계산에서 제외하였다.
 - 표본 수(n=16)가 정규분포 가정에 불안정하므로, sample label을 10,000회 무작위 순열(random_state=42)하여 **permutation test**로 empirical p-value를 산출하였다.
 - 35개 조합 전체에 대해 **Benjamini–Hochberg FDR correction**을 적용하였다.
 
 **FDR 보정 후 유의한 결과 (전부 ISG15-associated TAM에서만 관찰됨):**
 
-| TAM/myeloid subtype | Broad immune type | r (Spearman) | p_permutation | q (FDR) |
-|---|---|---:|---:|---:|
-| ISG15-associated TAM | T cell | 0.835 | 0.0001 | 0.0035 |
-| ISG15-associated TAM | Mixed T/neutrophil-like | 0.818 | 0.0003 | 0.0052 |
-| ISG15-associated TAM | NK cell | 0.706 | 0.0025 | 0.0219 |
-| ISG15-associated TAM | Neutrophil-like | -0.718 | 0.0015 | 0.0175 |
+| 면역세포 | Spearman r | p (permutation) | q (FDR) |
+|---|---|---|---|
+| T | 0.835 | < 0.001 | 0.0035 |
+| Mixed T/neutrophil | 0.818 | 0.0003 | 0.0052 |
+| Neutrophil | −0.718 | 0.0015 | 0.0175 |
+| NK | 0.706 | 0.0025 | 0.0219 |
 
-C1QC-associated TAM(vs B cell, r=0.538 / vs NK cell, r=-0.506), SPP1-associated TAM(vs Mixed myeloid, r=0.629 / vs Mono-Macro-DC, r=0.571 / vs T cell, r=-0.500), FCN1+ inflammatory myeloid(vs Mixed T/neutrophil-like, r=-0.632 / vs NK cell, r=-0.585), mixed-program candidate(vs Mixed T/neutrophil-like, r=0.474 / vs NK cell, r=0.465)는 permutation test 기준으로는 nominal association을 보였으나 FDR 보정 후에는 모두 유의하지 않았다.
+C1QC-associated TAM(vs B cell, r=0.538 / vs NK cell, r=-0.506), SPP1-associated TAM(vs Mixed myeloid, r=0.629 / vs Mono-Macro-DC, r=0.571 / vs T cell, r=-0.500), FCN1+ inflammatory myeloid(vs Mixed T/neutrophil-like, r=-0.632 / vs NK cell, r=-0.585)는 permutation test 기준으로는 p가 0.05이하인 유의한 결과로 보였으나 FDR 보정 후에는 모두 유의하지 않았다.
 
-**해석**: ISG15-associated TAM 비율이 높은 sample은 T cell·NK cell·Mixed T/neutrophil-like 비율이 높고 Neutrophil-like 비율이 낮은 lymphoid/NK/T cell 중심의 immune ecosystem을 보였다. 이는 ISG15-associated TAM이 단순한 myeloid-rich state가 아니라 특정 면역 생태계 niche와 연관될 가능성을 시사한다.  
-본 분석은 n=16의 exploratory sample-level analysis이며, TAM subtype proportion과 Mono/Macro/DC·Mixed myeloid proportion은 완전히 독립적인 변수가 아니므로(compositional dependency) 관찰된 상관은 직접적인 cell-cell interaction이 아닌 co-enrichment/composition shift로 보수적으로 해석하였다. 확정적 결론이 아닌 external cohort 및 Phase 3 spatial analysis에서 검증할 hypothesis-generating signal로 간주한다.
+**Appendix. Leave-one-patient-out(LOPO)**
+환자를 한 명씩 제외하고 35쌍의 Spearman r을 다시 계산하여 최종 결과가 특정 환자 한 명에 의해 만들어진 것인지 확인한다.  
+| TAM | 면역세포 | 전체 r | p1 제외 | p3 제외 | p4 제외 | p5 제외 | p6 제외 | p7 제외 | 최소 \|r\| | 부호 유지 | q (FDR) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ISG15 | Neutrophil | −0.718 | −0.629 | −0.692 | −0.681 | −0.965 | −0.714 | **−0.578** | 0.578 | ✓ | 0.018 |
+| ISG15 | NK | 0.706 | 0.958 | 0.714 | **0.456** | 0.710 | 0.732 | 0.582 | 0.456 | ✓ | 0.022 |
+| ISG15 | T | 0.835 | 0.951 | 0.868 | **0.709** | 0.837 | 0.754 | 0.758 | 0.709 | ✓ | 0.004 |
+| ISG15 | Mixed T/neutrophil | 0.818 | 0.958 | 0.879 | **0.676** | 0.824 | 0.727 | 0.727 | 0.676 | ✓ | 0.005 |
+
+굵은 글씨: 해당 쌍에서 |r|이 가장 크게 줄어든 환자 제외 조건. p2는 분석 대상에서 이미 제외되어 열이 없다.
+- SPP1xT에서 SPP1 우세 sample이 p1에 4개가 몰려있어서 p1 의존성을 확인하였는데 p1을 제외했을 때 가장 크게 약해졌으나 어떤 환자를 제외해도 음의 상관이 유지되었다. 따라서 이 관계는 p1에 부분적으로 의존하나 p1만으로 만들어진 것은 아니며, FDR을 통과하지 못했으므로 방향 경향으로만 해석한다.  
+- ISG15 × T / NK / Mixed T/neutrophil / Neutrophil (FDR 통과 4쌍)에서 6명 중 어떤 환자를 제외해도 4쌍 모두 상관 방향이 유지되었다. 따라서 FDR 결과는 특정 환자 한 명에 의해 만들어진 것이 아니다.
+
+**한계**
+LOPO는 단일 환자 의존성만 확인하기에 독립 단위가 환자 6명이라는 근본 한계는 해결하지 못한다.  
 
 ![Spearman Correlation Heatmap](docs/figures/phase2_05_spearmen_correction_tam_subtype_proportion_and_broad_immune_ecosystem.png)
 ![Selected TAM Subtype vs Immune Ecosystem Scatter Plots](docs/figures/phase2_05_Selected_TAM_subtype_proportion_vs_broad_immune_ecosystem_proportion.png)
