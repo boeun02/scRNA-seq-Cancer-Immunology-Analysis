@@ -51,6 +51,7 @@ RAW_DIR = BASE_P3 / "raw"                                               # 섹션
 FILTERED_DIR = BASE_P3 / "filtered"                                     # 섹션별 QC(UMI>800) 통과 checkpoint (.h5ad)
 MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_merged.h5ad"                # 20섹션 병합 (spot-level, deconvolution 대상)
 FIN_MERGED_H5AD = BASE_P3 / "E-MTAB-13530_tumor_final_merged.h5ad"      # 20섹션에서 P11_t3/t4 제외 후 병합 (spot-level, deconvolution 대상) -> 총 18섹션(final)
+# 구 reference
 REF_H5AD = BASE_P3 / 'GSE127465_tumor_reference.h5ad'                   # cell2location reference: 면역(Nguyen anchor)+비면역(Zilionis), tumor-only, blood 제외
 SAMPLE_MAP_CSV= BASE_P3 / 'sample_to_library_tissue.csv'                # sample정수 → Library(p1t1) → tumor/blood 매핑표
 
@@ -58,7 +59,8 @@ REG_MODEL_DIR = MODEL_P3 / 'reg_model'                                  # Step A
 C2L_MAP_DIR   = MODEL_P3 / 'c2l_map'                                    # Step B: spatial mapping 모델
 
 REF_SIG_H5AD  = BASE_P3 / 'reference_signatures.h5ad'                   # Step A: signature 추정 붙은 reference
-MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B: q05 cell abundance 매핑 최종 (Phase 3-03 입력)
+MAPPED_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped.h5ad'                    # Step B: q05 cell abundance 매핑 (Phase 3-03 입력)
+MAPPED_FIN_H5AD   = BASE_P3 / 'E-MTAB-13530_mapped_fin.h5ad'                # Step B: q05 cell abundance 매핑 최종 (Phase 3-03 입력) - anndata h5ad는 컬럼명에 '/' 미허용 -> replace로 처리
 
 BASE_P3_PREPRO = Path('.') / 'dataset' / 'phase3' / 'prepro'
 PHASE3_MERGE_H5AD = BASE_P3_PREPRO / 'phase3_merge_GSE127465.h5ad'      # Phase3-01: raw data 병합본 (QC/normalization/feature selection/embedding 전)          
@@ -66,6 +68,7 @@ P3_RAW_H5AD = BASE_P3_PREPRO / 'phase3_raw_GSE127465.h5ad'              # Phase3
 SCRNA_PRE = BASE_P3_PREPRO / 'GSE127465_scrna_prepro.h5ad'              # Phase3-01: niche분석용 전처리 broad cell | QC/normalization/feature selection/embedding
 SCRNA_PRE_FULL = BASE_P3_PREPRO / 'GSE127465_scrna_prepro_full.h5ad'    # Phase3-01: prepro 후 데이터 라벨 복원
 P3_MYELOID_H5AD = BASE_P3_PREPRO / 'phase3_myeloid_GSE127465.h5ad'      # Phase3-01: niche분석용 전처리 중 myeloid cell
+# 현 reference
 P3_REFERENCE_H5AD = BASE_P3_PREPRO / 'phase3_reference_GSE127465.h5ad'  # Phase3-01: 최종 reference (myeloid + non-immune) — cell2location reference로 사용
 
 # ------------------------------------------------------------------------------
