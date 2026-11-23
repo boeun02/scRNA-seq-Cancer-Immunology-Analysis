@@ -159,63 +159,63 @@ annotation 이후의 비율 계산이므로 이 단계에서 새로운 상태가
 
 ---
 
-## Phase 2b. Pan-cancer TAM subtype validation (Data — GSE154763, 8개 암종)
+## Phase 2b. Pan-cancer TAM subtype 재현 (Data — GSE154763, 8개 암종)
 
- GSE154763은 이미 myeloid cell subset과 MajorCluster annotation이 제공된 pan-cancer datset이다.  
-따라서 본 단계에서는 raw count 기반 QC, normalization, clustering을 새로 수행하지 않고, 제공된 normalized expression matrix와 cell type annotation을 활용하였다.
+GSE154763(Cheng et al., 2021)은 8개 암종의 myeloid cell과 원저자 annotation(`MajorCluster`)을 제공한다. 따라서 새로 QC·clustering하지 않고, 제공된 normalized expression과 annotation을 사용하였다.
+일부 암종에는 정상 조직(N)·혈액(P) 대식세포가 섞여 있어(ESCA는 macrophage의 54%가 정상 조직 유래), **tumor(T) macrophage만** 분석하였다.
 
- MajorCluster label에 포함된 C1QC, SPP1, ISG15 keyword를 기준으로 macrophage subtype을 매핑한 뒤, 암종별 TAM subtype composition을 비교하였다.  
-따라서 Phase 2b는 de novo subtype discovery가 아니라, 외부 annotation을 이용한 pan-cancer composition extension으로 해석하였다.
+### A. Annotation 기반 분포
 
-### A. Annotation-based strict subtype
+`MajorCluster` 이름에 C1QC / SPP1 / ISG15가 들어간 cluster를 해당 subtype으로 매핑하고, 나머지(NLRP3, IL1B, GPNMB, LYVE1, FN1, INHBA)는 Other Macrophage로 두었다. 라벨 자체가 marker 이름에서 나왔으므로, 이 단계는 분포 확인이지 검증이 아니다.
 
-**암종별 TAM subtype 구성 비율 (%):**
-본 비율은 전체 cell 대비 비율이 아니라, 각 암종의 macrophage population 내부에서 C1QC+ TAM, SPP1+ TAM, ISG15+ TAM, Other Macrophage가 차지하는 비율이다.
+각 암종의 macrophage 안에서의 비율이다(전체 세포 대비 아님).
 
-**Stacked bar Plot 주요 결과**
-- LYM: ISG15+ TAM 90.1% - 다른 암종과 뚜렷하게 구분
-- MYE, PAAD: C1QC+ TAM 우세
-- OV-FTC, PAAD: C1QC+ + SPP1+ 공존
-- ESCA, KIDNEY: Other Macrophage 비중 높음
-- THCA, UCEC: 세 subtype + Other 모두 관찰
+- **C1QC+ TAM**: 8개 암종 모두 존재. MYE(86.9%), PAAD(72.1%), OV-FTC(58.8%)에서 가장 많았다.
+- **SPP1+ TAM**: 4개 암종에만 존재. OV-FTC(41.2%), UCEC(36.9%), PAAD(27.9%), THCA(16.9%).
+- **ISG15+ TAM**: 3개 암종에만 존재. LYM(90.1%), UCEC(10.9%), THCA(4.1%). LYM에서는 환자 3명 모두 88–93%였다.
+- **Other Macrophage**: KIDNEY(81.1%), THCA(64.2%), ESCA(55.2%)에서 비중이 컸다.
 
 ![TAM_composition_Stacked_bar_Plot](docs/figures/phase2_04_tam_subtype_composition_by_cancertype_plot.png)
+![TAM_composition_UpSet_Plot](docs/figures/phase2_04_tam_subtype_composition_by_cancertype_upsetplot.png)
 
-**UpSet Plot 주요 결과**
-- C1QC+ TAM - 8개 암종 전부 존재 (보편적 패턴)
-- SPP1+ TAM - 4개 암종에만 존재 (OV-FTC, PAAD, THCA, UCEC)
-- ISG15+ TAM - 3개 암종에만 존재 (LYM 90.1%, THCA, UCEC)
+### B. 폐암 signature 기반 독립 재현
 
-![TAM_composition_UpSet Plot](docs/figures/phase2_04_tam_subtype_composition_by_cancertype_upsetplot.png)
+A는 원저자 라벨에 의존한다. 라벨과 무관하게 같은 subtype을 찾을 수 있는지 확인하기 위해, Phase 2a의 GSE127465 DEG-A 상위 25개 유전자로 C1QC / SPP1 / ISG15 signature를 만들어 GSE154763 tumor macrophage에 점수를 매겼다(`score_genes`, Tirosh et al., 2016; `random_state=42`).
+- ribosomal(RPL/RPS)·mitochondrial(MT-) 유전자와 해리 스트레스 즉시초기유전자(EGR1, JUN, FOS 등; van den Brink et al., 2017)는 제외하였다.
+- GSE154763은 SELENOP의 옛 기호 SEPP1을 사용하므로 대체하였다.
 
-### B. Marker score-based validation
-Annotation-based strict subtype 분석은 기존 MajorCluster의 이름에 의존한다.  
-따라서 cluster 이름에는 C1QC/SPP1/ISG15가 없지만, marker expression상 특정 subtype과 유사한 cluster가 있을 수 있다.
+signature(폐암 데이터)와 라벨(Cheng 2021 annotation)은 서로 독립적으로 만들어졌다. 같은 암종 안에서 **라벨 그룹이 자기 이름의 점수에서 1위인지**로 재현 여부를 판정하였다.
 
-이를 확인하기 위해 C1QC_score, SPP1_score, ISG15_score를 계산하여 기존 annotation과 marker expression 경향이 일치하는지 검증하였다.
+| Subtype | 자기 점수 1위 / 라벨 그룹 수 |
+|---|---|
+| SPP1+ TAM | 4 / 4 |
+| ISG15+ TAM | 3 / 3 |
+| C1QC+ TAM | 5 / 8 |
+| **합계** | **12 / 15** |
 
-**Cancer-level subtype score violin 주요 결과**
+- C1QC+ TAM이 2위였던 3개 암종(ESCA, THCA, UCEC)에서는 모두 같은 암종의 **LYVE1 cluster**가 1위였다. LYVE1은 조직 상주 대식세포 marker로, C1QC+ TAM을 상주 계열로 본 앵커 논문(Nguyen et al., 2026)과 일관되게 C1QC signature가 상주 대식세포 program을 함께 반영하는 것으로 보인다.
+- SPP1 cluster가 없는 ESCA·KIDNEY에서는 각각 **INHBA, FN1 cluster**가 SPP1 점수 1위였다. SPP1+ TAM이 없을 때 FN1⁺·INHBA⁺ TAM이 비슷한 program을 보인다는 앵커 논문의 보고와 일관된다.
+- 민감도 분석: SPP1 signature에서 해당과정 유전자를 제외해도 결론은 같았다.
 
-![C1QC_score_by_Cancer_Type](docs/figures/phase2_04_c1qc_scorebycancertype.png)
-![SPP1_score_by_Cancer_Type](docs/figures/phase2_04_spp1_scorebycancertype.png)
-![ISG15_score_by_Cancer_Type](docs/figures/phase2_04_isg15_scorebycancertype.png)
+> **한계**
+> - LYM, MYE, OV-FTC, PAAD는 macrophage 그룹이 2개뿐이라 1위의 의미가 약하다. 판별력은 그룹이 4–6개인 ESCA, KIDNEY, THCA, UCEC에서 더 신뢰할 수 있다.
+> - signature가 폐암에서 만들어졌으므로 암종 고유의 macrophage 특성은 반영하지 못한다.
+> - 암종별 환자 수가 2명(OV-FTC)–10명(THCA)으로 달라, 환자 수가 적은 암종은 암종 전체의 특성으로 일반화하기 어렵다.
 
-score경향은 대체로 annotation과 일치했고 A의 subtype 매핑을 뒷받침하였다.
-> 본 분석은 탐색적(exploratory) 분석으로, threshold(score > 0) 기준에 따라 결과가 달라질 수 있다. Annotation-based strict subtype과 동일한 수준의 확정적 결론으로 해석하지 않는다.
 
 ---
 
-## Phase 2c. Sample-level Immune Ecosystem 상관 분석 (Data — GSE127465)
+## Phase 2c. Sample-level Immune Ecosystem 연관 분석 (Data — GSE127465)
 
-Phase 2a에서는 macrophage/TAM subset 내부의 subtype을, Phase 2b에서는 pan-cancer 코호트에서의 재현성을 확인하였다. Phase 2c에서는 질문을 sample level로 확장하여, **sample별 TAM/myeloid subtype composition 차이가 전체 TME broad immune cell composition과 통계적으로 연결되는지**를 검증하였다.
+Phase 2a에서는 macrophage/TAM subset 내부의 subtype을, Phase 2b에서는 pan-cancer 코호트에서의 재현성을 확인하였다. Phase 2c에서는 질문을 sample level로 확장하여, **sample별 TAM/myeloid subtype 구성이 전체 면역세포 구성과 연관되는지** 탐색하였다.
 
 **분석 대상 및 방법**
-- 26개 sample 중 blood 샘플 8개(4, 5, 6, 9, 13, 17, 22, 25)와 canonical TAM이 각각 8개 9개인 sample(7, 8)을 추가로 제외하여 **최종 16개 sample**을 상관분석 대상으로 사용하였다.
-- TAM/myeloid subtype 5종(C1QC-/SPP1-/ISG15-associated TAM, mixed-program candidate, FCN1+ inflammatory myeloid) × broad immune cell type 7종(B cell, T cell, NK cell, Neutrophil-like, Mixed T/neutrophil-like, Mono/Macro/DC, Mixed myeloid) = **35개 조합**에 대해 **Spearman correlation**을 계산하였다. `Unresolved` population은 계산에서 제외하였다.
-- 표본 수(n=16)가 정규분포 가정에 불안정하므로, sample label을 10,000회 무작위 순열(random_state=42)하여 **permutation test**로 empirical p-value를 산출하였다.
-- 35개 조합 전체에 대해 **Benjamini–Hochberg FDR correction**을 적용하였다.
+- 26개 sample 중 blood 샘플 8개(4, 5, 6, 9, 13, 17, 22, 25)와 canonical TAM이 각각 8개, 9개뿐인 p2의 sample 2개(7, 8)를 제외하여 **최종 16개 sample(환자 6명)**을 사용하였다.
+- TAM/myeloid subtype 5종(C1QC-/SPP1-/ISG15-associated TAM, FABP4⁺ tMac7-like, FCN1⁺ monocyte-like) × 면역세포 7종(B, T, NK, Neutrophil, Mixed T/neutrophil, Mono/Macro/DC, Mixed myeloid) = **35개 조합**에 대해 **Spearman correlation**을 계산하였다. 면역세포 비율은 면역세포만 분모로 계산하였다(`Unresolved` 제외).
+- n = 16에서는 `spearmanr`의 근사 p값이 부정확할 수 있으므로, TAM 비율을 sample 사이에서 10,000회 무작위로 섞는 **permutation test**(`random_state=42`)로 p값을 산출하였다.
+- 35개 조합 전체에 **Benjamini–Hochberg FDR correction**(Benjamini & Hochberg, 1995)을 적용하였다.
 
-**FDR 보정 후 유의한 결과 (전부 ISG15-associated TAM에서만 관찰됨):**
+**FDR 보정 후 유의한 결과 (전부 ISG15-associated TAM에서만 관찰됨)**
 
 | 면역세포 | Spearman r | p (permutation) | q (FDR) |
 |---|---|---|---|
@@ -224,26 +224,46 @@ Phase 2a에서는 macrophage/TAM subset 내부의 subtype을, Phase 2b에서는 
 | Neutrophil | −0.718 | 0.0015 | 0.0175 |
 | NK | 0.706 | 0.0025 | 0.0219 |
 
-C1QC-associated TAM(vs B cell, r=0.538 / vs NK cell, r=-0.506), SPP1-associated TAM(vs Mixed myeloid, r=0.629 / vs Mono-Macro-DC, r=0.571 / vs T cell, r=-0.500), FCN1+ inflammatory myeloid(vs Mixed T/neutrophil-like, r=-0.632 / vs NK cell, r=-0.585)는 permutation test 기준으로는 p가 0.05이하인 유의한 결과로 보였으나 FDR 보정 후에는 모두 유의하지 않았다.
+ISG15-associated TAM이 많은 sample은 T·NK가 많고 Neutrophil이 적었다.
 
-**Appendix. Leave-one-patient-out(LOPO)**
-환자를 한 명씩 제외하고 35쌍의 Spearman r을 다시 계산하여 최종 결과가 특정 환자 한 명에 의해 만들어진 것인지 확인한다.  
-| TAM | 면역세포 | 전체 r | p1 제외 | p3 제외 | p4 제외 | p5 제외 | p6 제외 | p7 제외 | 최소 \|r\| | 부호 유지 | q (FDR) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ISG15 | Neutrophil | −0.718 | −0.629 | −0.692 | −0.681 | −0.965 | −0.714 | **−0.578** | 0.578 | ✓ | 0.018 |
-| ISG15 | NK | 0.706 | 0.958 | 0.714 | **0.456** | 0.710 | 0.732 | 0.582 | 0.456 | ✓ | 0.022 |
-| ISG15 | T | 0.835 | 0.951 | 0.868 | **0.709** | 0.837 | 0.754 | 0.758 | 0.709 | ✓ | 0.004 |
-| ISG15 | Mixed T/neutrophil | 0.818 | 0.958 | 0.879 | **0.676** | 0.824 | 0.727 | 0.727 | 0.676 | ✓ | 0.005 |
-
-굵은 글씨: 해당 쌍에서 |r|이 가장 크게 줄어든 환자 제외 조건. p2는 분석 대상에서 이미 제외되어 열이 없다.
-- SPP1xT에서 SPP1 우세 sample이 p1에 4개가 몰려있어서 p1 의존성을 확인하였는데 p1을 제외했을 때 가장 크게 약해졌으나 어떤 환자를 제외해도 음의 상관이 유지되었다. 따라서 이 관계는 p1에 부분적으로 의존하나 p1만으로 만들어진 것은 아니며, FDR을 통과하지 못했으므로 방향 경향으로만 해석한다.  
-- ISG15 × T / NK / Mixed T/neutrophil / Neutrophil (FDR 통과 4쌍)에서 6명 중 어떤 환자를 제외해도 4쌍 모두 상관 방향이 유지되었다. 따라서 FDR 결과는 특정 환자 한 명에 의해 만들어진 것이 아니다.
-
-**한계**
-LOPO는 단일 환자 의존성만 확인하기에 독립 단위가 환자 6명이라는 근본 한계는 해결하지 못한다.  
+그 외 9개 조합 — C1QC(vs B, r = 0.538 / vs NK, r = −0.506), SPP1(vs Mixed myeloid, r = 0.629 / vs Mono/Macro/DC, r = 0.571 / vs T, r = −0.500), ISG15(vs Mixed myeloid, r = −0.576 / vs Mono/Macro/DC, r = −0.556), FCN1(vs Mixed T/neutrophil, r = −0.632 / vs NK, r = −0.585) — 은 permutation p < 0.05였으나 FDR 보정 후 유의하지 않았다. 이는 연관이 없다는 뜻이 아니라, n = 16에서 35개 조합을 보정한 조건에서는 확인되지 않았다는 뜻이다.
 
 ![Spearman Correlation Heatmap](docs/figures/phase2_05_spearmen_correction_tam_subtype_proportion_and_broad_immune_ecosystem.png)
 ![Selected TAM Subtype vs Immune Ecosystem Scatter Plots](docs/figures/phase2_05_Selected_TAM_subtype_proportion_vs_broad_immune_ecosystem_proportion.png)
+
+**견고성 확인: Leave-one-patient-out (LOPO)**
+
+환자를 한 명씩 제외하고 Spearman r을 다시 계산하여, 결과가 특정 환자 한 명에 의해 만들어진 것인지 확인하였다. 제외 시 n이 줄어 p값은 약해지므로 r의 부호와 크기로 판단하였다.
+
+| TAM | 면역세포 | 전체 r | p1 제외 | p3 제외 | p4 제외 | p5 제외 | p6 제외 | p7 제외 | 최소 \|r\| | 부호 유지 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ISG15 | T | 0.835 | 0.951 | 0.868 | **0.709** | 0.837 | 0.754 | 0.758 | 0.709 | ✓ |
+| ISG15 | Mixed T/neutrophil | 0.818 | 0.958 | 0.879 | **0.676** | 0.824 | 0.727 | 0.727 | 0.676 | ✓ |
+| ISG15 | Neutrophil | −0.718 | −0.629 | −0.692 | −0.681 | −0.965 | −0.714 | **−0.578** | 0.578 | ✓ |
+| ISG15 | NK | 0.706 | 0.958 | 0.714 | **0.456** | 0.710 | 0.732 | 0.582 | 0.456 | ✓ |
+| SPP1 | T *(FDR 미통과, 비교용)* | −0.500 | **−0.329** | −0.423 | −0.473 | −0.525 | −0.393 | −0.622 | 0.329 | ✓ |
+
+굵은 글씨: |r|이 가장 크게 줄어든 환자 제외 조건. p2는 분석 대상에서 이미 제외되어 열이 없다.
+
+- ISG15 4개 조합은 어떤 환자를 제외해도 상관 방향이 유지되어, FDR 결과는 특정 환자 한 명이 만든 것이 아니다. T가 가장 견고했고(최저 r = 0.709), NK는 p4 제외 시 0.456으로 약해져 p4 의존성이 있다.
+- SPP1 × T는 SPP1 우세 sample이 p1에 4개 몰려 있어 p1 의존성을 확인하였다. p1 제외 시 가장 크게 약해졌으나(−0.500 → −0.329) 어떤 환자를 제외해도 음의 상관이 유지되었다. 따라서 p1에 부분적으로 의존하나 p1만으로 만들어진 것은 아니며, FDR을 통과하지 못했으므로 방향 경향으로만 해석한다.
+
+**탐색 분석: ISG15–SPP1 log-ratio**
+
+ISG15 × T(+)와 SPP1 × T(−)는 따로 검정되었으므로, 두 비율을 log(ISG15 / SPP1) 하나로 합쳐 T 비율과의 상관을 한 번만 검정하였다(CXCL9:SPP1 polarity, Bill et al., 2023에서 착안). 결과 확인 후 설계한 post hoc 분석이며, Bill et al.은 대식세포 내 유전자 발현을, 본 분석은 subtype 비율을 사용하였다.
+
+| | Spearman r | p (permutation) | LOPO 최저 r |
+|---|---|---|---|
+| log(ISG15/SPP1) × T | 0.882 | < 0.001 | 0.797 (p4 제외) |
+| ISG15 단독 × T | 0.835 | < 0.001 | 0.709 (p4 제외) |
+
+ratio의 상관은 ISG15 단독과 비슷하거나 약간 강했으며(n = 16에서 이 차이는 구분하기 어렵다), 환자 제외에 더 안정적이었다. ISG15와 SPP1이 T 세포 구성에 대해 반대 축에 있다는 가설과 일관되지만, 이를 증명하지는 않는다.
+
+> **한계**
+> - LOPO는 단일 환자 의존성만 확인하기에 독립 단위가 환자 6명이라는 근본 한계는 해결하지 못한다.
+> - 면역세포 비율은 합이 1이므로, ISG15의 T·NK 양(+) 상관과 Neutrophil 음(−) 상관은 독립된 결과가 아니라 "lymphoid가 많고 myeloid가 적은 sample"이라는 하나의 축을 반영할 수 있다.
+> - Mixed T/neutrophil은 복합 annotation이며, ISG15가 Neutrophil과는 음의 상관이므로 이 조합의 양의 상관은 주로 T 성분을 반영할 가능성이 크다.
+
 
 ---
 
