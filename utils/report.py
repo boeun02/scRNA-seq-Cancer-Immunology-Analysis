@@ -6,7 +6,7 @@ Validation helper
 
 """
 
-
+# Phase1 report helper
 def ph1_report_adata_state(adata, step_name: str, show_keys: bool = True):
     print(f"\n===== {step_name} =====")
     print(f"shape: {adata.n_obs:,} cells × {adata.n_vars:,} genes")
@@ -23,7 +23,7 @@ def ph1_report_adata_state(adata, step_name: str, show_keys: bool = True):
         print(f"uns keys: {list(adata.uns.keys())[:12]}{' ...' if len(adata.uns.keys()) > 12 else ''}")
         
         
-        
+# Phase2 report helper 
 def ph2_report_adata_state(adata, label):
     print(f"===== {label} =====")
     print(f"shape: {adata.n_obs:,} cells x {adata.n_vars:,} genes")
@@ -38,7 +38,7 @@ def ph2_report_adata_state(adata, label):
     print(f"uns keys: {list(adata.uns.keys())}")
     
     
-    
+# Phase3 report helper
 def ph3_report_adata_state(adata, step_name: str, show_keys: bool = True):
     print(f"\n===== {step_name} =====")
     print(f"shape: {adata.n_obs:,} cells × {adata.n_vars:,} genes")
