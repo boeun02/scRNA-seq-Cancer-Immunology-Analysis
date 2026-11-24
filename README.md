@@ -264,6 +264,24 @@ ratio의 상관은 ISG15 단독과 비슷하거나 약간 강했으며(n = 16에
 > - 면역세포 비율은 합이 1이므로, ISG15의 T·NK 양(+) 상관과 Neutrophil 음(−) 상관은 독립된 결과가 아니라 "lymphoid가 많고 myeloid가 적은 sample"이라는 하나의 축을 반영할 수 있다.
 > - Mixed T/neutrophil은 복합 annotation이며, ISG15가 Neutrophil과는 음의 상관이므로 이 조합의 양의 상관은 주로 T 성분을 반영할 가능성이 크다.
 
+---
+
+## Phase 3. Visium Spatial Transcriptomics Analysis (Data — GSE127465, E-MTAB-13530)
+
+Phase 2c에서 ISG15-associated TAM이 많은 sample은 T·NK 세포도 많았다. 하지만 sample 단위 상관은 두 세포가 같은 종양에 함께 많다는 것까지만 보여줄 뿐, 실제로 가까이 위치하는지는 알려주지 않는다.
+Phase 3에서는 이를 공간 수준에서 확인한다.
+
+GSE127465로 tumor-only reference(40,954 cells / 20 cell types)를 구성하고, cell2location(Kleshchevnikov et al., 2022)으로 cell type별 발현 signature를 학습시켜 NSCLC Visium 데이터(E-MTAB-13530, tumor 18 sections / 8명, 39,299 spots)에 deconvolution하였다. 이를 통해 각 spot의 cell type abundance를 추정하고, 세 TAM program이 서로 다른 spatial niche에 위치하는지와 어떤 면역세포와 공존하는지를 분석하였다.
+
+**cell2location reference 구성**
+cell2location은 spot의 전체 세포 조성을 분해하므로, reference는 tumor 조직에 존재하는 세포 유형을 모두 포함해야 한다. 이를 위해 GSE127465를 raw부터 다시 구성하였다.
+- blood library 8개 제거 (Visium은 tumor 절편)
+- 원 논문 기준으로 QC 재수행(유전자 ≥ 300, mito < 20%, Scrublet) — Phase 1보다 완화하여 비면역 세포를 최대한 보존
+- Phase 1에서 `Unresolved`로 묶었던 비면역 세포를 원저자 metadata로 복원(Malignant, Fibroblast, Endothelial 등)
+- **TAM 라벨**: Myeloid를 재클러스터링하여 lineage를 판정한 뒤, Phase 2에서 확정 TAM(C1QC/SPP1/ISG15)이었던 대식세포는 그 라벨을 그대로 이식하였다. 그 외 대식세포(Phase 2에 없던 세포, Phase 2에서 FCN1⁺였던 세포 등)는 kNN(k = 30, 확신도 ≥ 0.8)으로 라벨을 부여하고, 확신도 미달은 `Mac_other`로 두었다. 교차검증 정확도는 0.963이나, 라벨이 있는 세포 기준이므로 새로 라벨을 받은 세포에서는 이보다 낮을 수 있다.
+
+![전체 reference: broad UMAP 위에 최종 라벨](docs/figures/phase3_00_reference_final_labels.png)
+![myeloid만 확대: myeloid 재클러스터링 UMAP](docs/figures/phase3_00_myeloid_reclustering_umap.png)
 
 ---
 
