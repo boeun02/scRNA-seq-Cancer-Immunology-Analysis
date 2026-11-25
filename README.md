@@ -283,6 +283,20 @@ cell2location은 spot의 전체 세포 조성을 분해하므로, reference는 t
 ![전체 reference: broad UMAP 위에 최종 라벨](docs/figures/phase3_00_reference_final_labels.png)
 ![myeloid만 확대: myeloid 재클러스터링 UMAP](docs/figures/phase3_00_myeloid_reclustering_umap.png)
 
+**E-MTAB-13530 Visium 전처리**
+E-MTAB-13530(De Zuani et al., *Nat Commun* 2024)은 NSCLC tumor 20 sections, adjacent lung 16 sections, healthy donor 4 sections로 구성된다. 연구 질문이 종양 내 TAM의 공간 분포이므로 **tumor section 20개(8명; LUAD 5, LUSC 3)**만 사용하였다.
+
+원 논문의 cell2location 파이프라인을 따라 spot QC는 total UMI > 800 단일 컷오프를 적용하였다. mito 비율은 필터링하지 않았다. spot은 여러 세포가 섞인 값이라 세포 사멸로 바로 해석할 수 없고, mito가 높은 영역(괴사부 등)이 통째로 제거되는 공간 편향이 생길 수 있기 때문이다.
+
+필터 후 대부분의 section은 88–95%의 spot이 남았으나, P11_T3(84.4%)·P11_T4(53.8%)는 median UMI가 컷오프에 근접해 손실이 컸다. 공간 분석에서는 빠진 spot의 양보다 위치가 중요하므로(특정 영역이 통째로 빠지면 그 영역의 세포 구성 정보가 사라짐) dropped spot을 공간 좌표에 표시해 확인하였다. 두 section 모두 dropped spot이 조직 중심부에 뭉쳐 있어, 무작위 저품질이 아니라 영역 단위의 RNA 회수 실패로 판단하고 제외하였다(P11은 T1·T2로 유지, LUSC 3명 구성 유지).
+
+![P11_T3, P11_T4 QC spatial](docs/figures/phase3_01_P11_T3_T4_qc_spatial.png)
+
+최종 **18 sections / 39,299 spots / 13,858 genes**(섹션별 min_cells = 3 필터 후 공통 유전자). C1QC, SPP1, ISG15, CD68, CSF1R 등 TAM marker는 모두 최종 유전자 목록에 포함되었다.
+
+**cell2location Reference Signature 학습 및 Spatial Mapping**
+
+
 ---
 
 # Methodology
