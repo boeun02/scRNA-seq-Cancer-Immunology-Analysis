@@ -273,7 +273,7 @@ Phase 3에서는 이를 공간 수준에서 확인한다.
 
 GSE127465로 tumor-only reference(40,954 cells / 20 cell types)를 구성하고, cell2location(Kleshchevnikov et al., 2022)으로 cell type별 발현 signature를 학습시켜 NSCLC Visium 데이터(E-MTAB-13530, tumor 18 sections / 8명, 39,299 spots)에 deconvolution하였다. 이를 통해 각 spot의 cell type abundance를 추정하고, 세 TAM program이 서로 다른 spatial niche에 위치하는지와 어떤 면역세포와 공존하는지를 분석하였다.
 
-**cell2location reference 구성**
+**Phase3a-1. cell2location reference 구성**
 cell2location은 spot의 전체 세포 조성을 분해하므로, reference는 tumor 조직에 존재하는 세포 유형을 모두 포함해야 한다. 이를 위해 GSE127465를 raw부터 다시 구성하였다.
 - blood library 8개 제거 (Visium은 tumor 절편)
 - 원 논문 기준으로 QC 재수행(유전자 ≥ 300, mito < 20%, Scrublet) — Phase 1보다 완화하여 비면역 세포를 최대한 보존
@@ -295,8 +295,31 @@ E-MTAB-13530(De Zuani et al., *Nat Commun* 2024)은 NSCLC tumor 20 sections, adj
 최종 **18 sections / 39,299 spots / 13,858 genes**(섹션별 min_cells = 3 필터 후 공통 유전자). C1QC, SPP1, ISG15, CD68, CSF1R 등 TAM marker는 모두 최종 유전자 목록에 포함되었다.
 
 **cell2location Reference Signature 학습 및 Spatial Mapping**
+Phase2에서 진행한 scRNA 분석으로 각 조직에서 어떤 cell type이 expresstion 하는지, 어떤 세포 조성이 나타나는지 등은 알 수 있었으나 그 세포들 사이가 어떻게 배치되어있고 공간적으로 어떻게 유사한지는 알 수 없었다. 그래서 Phase3의 cell2location을 통하여 그 비어있는 부분을 채울 수 있다. scRNA-seq reference를 통해 cell type별 발현 signature를 학습한 뒤 이를 각 spot에 deconvolution하여 spot단위 cell-type abundance를 추정할 수 있다.
 
+scRNA-seq Data는 Phase3a-1에서 구축한 tumor-only reference(40,945 cells / 20 cell types)를 사용한다.   
+면역세포의 경우
+  - 면역 세포는 TAM 3종(C1QC+, SPP1+, ISG15+ associated TAM)을 포함한 고해상도 라벨 -> 확정 TAM 라벨은 Phase 2 라벨을 그대로 이식했고 라벨이 없던 Macrophage에는 kNN사용 , confidence < CUT인 대식세포는 `Mac_other`
+  - 그 외 myeloid: Mono, Mac_alveolar, DC1, DC2_MonoDC, DC3, Cycling
+  - 림프구·과립구는 broad 커버리지(T cell, T/NK, B cell, Plasma cell, Neutrophil, Mast cell)    
+ 비면역세포의 경우   
+  - 비면역 세포(Malignant/Epithelial_normal/Fibroblast/Endothelial)는 broad 커버리지
+Spatial Visium Data는 Phase 3a-2에서 병합한 E-MTAB-13530 tumor 데이터(39,299 spots x 13,858 genes (18 sections / 8 patients))를 사용한다.
 
+cell2location의 RegressionModel로 celltype별 발현 signature추정한다. 단순 평균 대신 NB regresstion을 사용하는 이유는 scRNA-seq count의 과분산을 다루면서 library 간 기술적 차이를 공변량(batch_key=library)으로 보정한 cell type별 기대 발현량을 얻기 위해서이다.
+이후 GPU가 필요하여 학습은 Google Colab에서 실행했다.
+
+**Step A. Reference signature (RegressionModel)**
+- 입력: reference 40,954 cells / 20 cell types, `filter_genes` 후 15,022 genes
+- 설정: `labels_key = ref_label`, `batch_key = library`
+- 학습: 250 epochs
+- 출력: signature 행렬 15,022 genes × 20 cell types
+
+**Step B. Spatial mapping (Cell2location)**
+- 입력: Visium 39,299 spots, reference signature와 공통 유전자 **11,566개**
+- 설정: `batch_key = section_id`, `N_cells_per_location = 30`, `detection_alpha = 20`
+- 학습: 30,000 epochs
+- 출력: spot × cell type abundance. 이후 분석에는 posterior의 5% 분위수(q05)를 사용한다.
 ---
 
 # Methodology
