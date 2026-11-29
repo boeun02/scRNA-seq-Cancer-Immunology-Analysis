@@ -43,6 +43,46 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ---
 
+## Methodology
+
+Phase 1 — 전처리 & Cell-type annotation (GSE127465)
+  QC / Normalization / HVG / PCA / Harmony / UMAP / Leiden
+  → Broad annotation (Zilionis Fig 1E marker) → Mo/Mø/DC 후보 추출
+  → Fig 5B score로 재정제 → Mac_like 확정
+
+     ▼
+
+Phase 2a — TAM subtype 정의 & 검증 (GSE127465)
+  Mac_like 재클러스터링 → gene-set score로 초기 annotation
+  → DEG-A (vs-rest) + Table S3 signature overlap (hypergeometric, 분류 marker 제외 민감도)
+  → 원저자 라벨 대조 → 최종 annotation (C1QC / SPP1 / ISG15 + 비-TAM 2종)
+  → DEG-B (canonical TAM 간 pairwise 비교)
+  → sample별 TME 조성 (blood = negative control)
+
+     ▼
+
+Phase 2b — Pan-cancer 재현 (GSE154763, 8개 암종)
+  tumor macrophage 추출 → 원저자 라벨 기반 암종별 분포
+  → 폐암 DEG-A signature로 점수화 → 암종 내 라벨 그룹 순위로 독립 재현 판정
+
+     ▼
+
+Phase 2c — Sample-level immune ecosystem (GSE127465, tumor 16 sample / 6명)
+  TAM subtype × 면역세포 조성
+  → Spearman → permutation (10k) → BH-FDR
+  → leave-one-patient-out → ISG15/SPP1 log-ratio (post hoc)
+
+     ▼
+
+Phase 3 — Spatial 분석 (E-MTAB-13530 Visium, tumor 18 section / 8명)
+  reference 재구성 (tumor-only, 40,954 cells / 20 types) + Visium QC
+  → cell2location (Step A: NB regression → Step B: spatial mapping)
+  → deconvolution sanity check
+  → TAM 3종 공간 분포 지도 → 가설 (정성)
+  → 부분 Spearman (밀도 통제) → 환자 8명 판정 (정량)
+
+---
+
 # Phase 1: 전처리 및 Macrophage Input 구축
 
 GSE127465 (Zilionis 2019, NSCLC, inDrop; 26 samples, tumor + blood)를 QC 후 44,860 cells로 정리하고,
