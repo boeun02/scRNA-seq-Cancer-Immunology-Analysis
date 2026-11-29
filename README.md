@@ -45,6 +45,7 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ## Methodology
 
+```
 Phase 1 — 전처리 & Cell-type annotation (GSE127465)
   QC / Normalization / HVG / PCA / Harmony / UMAP / Leiden
   → Broad annotation (Zilionis Fig 1E marker) → Mo/Mø/DC 후보 추출
@@ -80,6 +81,7 @@ Phase 3 — Spatial 분석 (E-MTAB-13530 Visium, tumor 18 section / 8명)
   → deconvolution sanity check
   → TAM 3종 공간 분포 지도 → 가설 (정성)
   → 부분 Spearman (밀도 통제) → 환자 8명 판정 (정량)
+```
 
 ---
 
