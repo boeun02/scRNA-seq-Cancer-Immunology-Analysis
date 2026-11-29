@@ -266,14 +266,14 @@ ratio의 상관은 ISG15 단독과 비슷하거나 약간 강했으며(n = 16에
 
 ---
 
-## Phase 3. Visium Spatial Transcriptomics Analysis (Data — GSE127465, E-MTAB-13530)
+# Phase 3. Visium Spatial Transcriptomics Analysis (Data — GSE127465, E-MTAB-13530)
 
 Phase 2c에서 ISG15-associated TAM이 많은 sample은 T·NK 세포도 많았다. 하지만 sample 단위 상관은 두 세포가 같은 종양에 함께 많다는 것까지만 보여줄 뿐, 실제로 가까이 위치하는지는 알려주지 않는다.
 Phase 3에서는 이를 공간 수준에서 확인한다.
 
 GSE127465로 tumor-only reference(40,954 cells / 20 cell types)를 구성하고, cell2location(Kleshchevnikov et al., 2022)으로 cell type별 발현 signature를 학습시켜 NSCLC Visium 데이터(E-MTAB-13530, tumor 18 sections / 8명, 39,299 spots)에 deconvolution하였다. 이를 통해 각 spot의 cell type abundance를 추정하고, 세 TAM program이 서로 다른 spatial niche에 위치하는지와 어떤 면역세포와 공존하는지를 분석하였다.
 
-**Phase3a-1. cell2location reference 구성**
+## Phase3a-1. cell2location reference 구성
 cell2location은 spot의 전체 세포 조성을 분해하므로, reference는 tumor 조직에 존재하는 세포 유형을 모두 포함해야 한다. 이를 위해 GSE127465를 raw부터 다시 구성하였다.
 - blood library 8개 제거 (Visium은 tumor 절편)
 - 원 논문 기준으로 QC 재수행(유전자 ≥ 300, mito < 20%, Scrublet) — Phase 1보다 완화하여 비면역 세포를 최대한 보존
@@ -283,7 +283,7 @@ cell2location은 spot의 전체 세포 조성을 분해하므로, reference는 t
 ![전체 reference: broad UMAP 위에 최종 라벨](docs/figures/phase3_00_reference_final_labels.png)
 ![myeloid만 확대: myeloid 재클러스터링 UMAP](docs/figures/phase3_00_myeloid_reclustering_umap.png)
 
-**E-MTAB-13530 Visium 전처리**
+## Phase3a-2. E-MTAB-13530 Visium 전처리
 E-MTAB-13530(De Zuani et al., *Nat Commun* 2024)은 NSCLC tumor 20 sections, adjacent lung 16 sections, healthy donor 4 sections로 구성된다. 연구 질문이 종양 내 TAM의 공간 분포이므로 **tumor section 20개(8명; LUAD 5, LUSC 3)**만 사용하였다.
 
 원 논문의 cell2location 파이프라인을 따라 spot QC는 total UMI > 800 단일 컷오프를 적용하였다. mito 비율은 필터링하지 않았다. spot은 여러 세포가 섞인 값이라 세포 사멸로 바로 해석할 수 없고, mito가 높은 영역(괴사부 등)이 통째로 제거되는 공간 편향이 생길 수 있기 때문이다.
@@ -294,10 +294,10 @@ E-MTAB-13530(De Zuani et al., *Nat Commun* 2024)은 NSCLC tumor 20 sections, adj
 
 최종 **18 sections / 39,299 spots / 13,858 genes**(섹션별 min_cells = 3 필터 후 공통 유전자). C1QC, SPP1, ISG15, CD68, CSF1R 등 TAM marker는 모두 최종 유전자 목록에 포함되었다.
 
-**cell2location Reference Signature 학습 및 Spatial Mapping**
-Phase2에서 진행한 scRNA 분석으로 각 조직에서 어떤 cell type이 expresstion 하는지, 어떤 세포 조성이 나타나는지 등은 알 수 있었으나 그 세포들 사이가 어떻게 배치되어있고 공간적으로 어떻게 유사한지는 알 수 없었다. 그래서 Phase3의 cell2location을 통하여 그 비어있는 부분을 채울 수 있다. scRNA-seq reference를 통해 cell type별 발현 signature를 학습한 뒤 이를 각 spot에 deconvolution하여 spot단위 cell-type abundance를 추정할 수 있다.
+## Phase3b. cell2location Reference Signature 학습 및 Spatial Mapping
+Phase 3a-1의 reference와 3a-2의 Visium 데이터를 입력으로 사용하였다. 학습은 GPU가 필요하여 Google Colab에서 실행하였다.
 
-scRNA-seq Data는 Phase3a-1에서 구축한 tumor-only reference(40,945 cells / 20 cell types)를 사용한다.   
+scRNA-seq Data는 Phase3a-1에서 구축한 tumor-only reference(40,954 cells / 20 cell types)를 사용한다.   
 면역세포의 경우
   - 면역 세포는 TAM 3종(C1QC+, SPP1+, ISG15+ associated TAM)을 포함한 고해상도 라벨 -> 확정 TAM 라벨은 Phase 2 라벨을 그대로 이식했고 라벨이 없던 Macrophage에는 kNN사용 , confidence < CUT인 대식세포는 `Mac_other`
   - 그 외 myeloid: Mono, Mac_alveolar, DC1, DC2_MonoDC, DC3, Cycling
@@ -320,6 +320,61 @@ cell2location의 RegressionModel로 celltype별 발현 signature추정한다. �
 - 설정: `batch_key = section_id`, `N_cells_per_location = 30`, `detection_alpha = 20`
 - 학습: 30,000 epochs
 - 출력: spot × cell type abundance. 이후 분석에는 posterior의 5% 분위수(q05)를 사용한다.
+
+![Step B 학습 곡선 (ELBO)](docs/figures/phase3_stepB_learning_plot_history.png)
+
+## Phase3c. TAM Spatial Niche 분석
+cell2location이 추정한 spot별 q05 abundance로 세 TAM program의 조직 내 분포가 서로 다른지, 각 TAM program이 어떤 cell type과 같은 spot에 공존하는지 분석한다. 이를 통해 Phase 2c의 sample 단위 관찰이 spot 단위 공존으로도 나타나는지 확인한다.
+
+입력데이터: cell2location q05 abundance 매핑 결과((39299, 11566) spots × 20 cell types, 18 sections / 8 patients)
+
+**Deconvolution sanity check**
+시각화 설정을 정하기 위해 한 section(P24_T1)을 먼저 그렸을 때 TAM abundance가 예상보다 매우 낮게 보였다. cell2location 결과에는 정답이 없으므로, 모델 문제인지 실제 분포인지를 39,299 spot 전체에서 확인하였다.
+
+- **전체 abundance**: spot당 추정 세포 수 median 15.8로, q05가 posterior 하위 5% 값임을 고려하면 prior(30) 대비 정상 범위였다.
+- **공간/reference 비율**: 비면역 세포는 1보다 크고 면역 세포는 대부분 1보다 작아, scRNA-seq 해리 과정의 면역세포 과대표집(Denisenko et al., 2020)과 일치하는 정상 패턴이었다.
+- **ISG15 오귀속 여부**: TAM 중 ISG15만 비율이 1을 넘어, 다른 세포의 IFN 신호가 잘못 귀속됐는지 확인하였다. ISG15 상위 spot에는 macrophage marker가 3–6배 높았고 Malignant와는 음의 상관(ρ = −0.34)이어서 오귀속은 기각되었다.
+- **TAM 간 높은 공간 상관**: TAM 3종의 spot 간 상관이 모두 높았다(ρ = 0.77–0.81). macrophage가 많은 spot에 셋이 함께 많아서일 수도, signature가 너무 비슷해 모델이 구분하지 못해서일 수도 있다. 공통 발현 유전자의 영향을 제거(centering)한 signature 유사도는 TAM끼리 0.78–0.82였고, 가장 덜 비슷한 ISG15–SPP1 쌍의 공간 상관이 오히려 가장 높았다. 따라서 모델 혼동보다 macrophage 밀도라는 공통 요인 쪽에 무게가 실린다.
+- **ISG15 TAM의 구분 정도**: reference에서 ISG15 TAM을 다른 TAM과 가르는 유전자는 1형 ISG보다 IFN-γ 연관 모듈(CXCL9/10/11, GBP1, STAT1)이었다. Visium에서 ISG15 몫은 이 모듈 발현과 약한 양의 상관을 보였다(ρ ≈ 0.28, macrophage 밀도 컷에 강건). 같은 발현을 입력으로 한 추정값과의 비교라 독립 검증은 아니며, 이 조건에서도 상관이 약하다는 것은 모델의 ISG15 구분력이 제한적임을 뜻한다.
+
+모델은 정상적으로 작동했으며, 낮아 보인 주원인은 섹션별 최댓값으로 정해진 색 스케일이었다. 이후 vmax를 전체 spot 기준 99.2 percentile로 고정하였다(cell2location 튜토리얼 기준).
+
+**해석 규칙**
+- ISG15 TAM은 다른 TAM과 부분적으로만 구분되므로 순수한 subtype 위치로 서술하지 않는다.
+- TAM 간 공간 관계는 macrophage 밀도의 영향을 받으므로, macrophage 총량을 통제한 부분상관으로 본다(섹션 4).
+
+**한계 및 후속 처리**
+- C1QC:ISG15 비율이 reference(약 10:1)와 달리 공간에서는 약 1:1로 나타났다. 해리 편향만으로는 설명되지 않으며, 원인은 확정하지 못했다.
+- spot당 추정 세포 수가 물리적으로 불가능한 수준(최대 422)인 spot이 일부 section에 몰려 있었다. 이 spot들을 제외해도 핵심 결론은 유지되었다(Appendix A2).
+
+> signature 유사도는 전체 유전자(15,022개) 기준이며, cell2location이 실제로 사용한 공통 유전자(11,566개)로는 재계산하지 않았다.
+
+**TAM 공간 분포와 조직 맥락**
+18개 section에서 TAM 3종과 주요 세포(Malignant, Fibroblast, Endothelial, T·B cell)의 분포를 지도로 그려 가설을 세우고(정성), 각 가설을 section 내 부분 Spearman 상관 → 환자별 중앙값으로 8명 전체에서 판정하였다(정량). 부분상관은 spot의 세포 밀도 공통 요인을 통제하기 위해 사용하였다(TAM 간: macrophage marker 발현, TAM–조직: log UMI).
+
+| 가설 | 지도 관찰 | 정량 결과 (8명) | 판정 |
+|---|---|---|---|
+| H3 ISG15 TAM은 T cell과 함께 위치 | P19, P17 등에서 겹침 | ISG15~T 0.56 (8/8) vs C1QC 0.37, SPP1 0.39 | **지지** |
+| H4 SPP1은 종양 쪽, C1QC는 종양 밖 | P16, P11에서 뚜렷 | TAM 3종 모두 종양을 피하나, SPP1~Malignant > C1QC~Malignant 8/8 (부호 검정 p ≈ 0.008) | **수정 지지**: SPP1이 상대적으로 가장 가깝다 |
+| H5 C1QC 분리는 종양 경계가 있는 section에서만 | P11, P16에서 C1QC가 다른 TAM과 분리 | 경계 있는 P11, P16에서만 SPP1~Malignant 양수(+0.46, +0.22) | **가설 수준** (해당 환자 2명) |
+| H1 ISG15 TAM은 기질 구역에 위치 | P10, P19에서 부분 겹침 | Fibroblast와 TAM 3종 모두 양수(ISG15 0.77, C1QC 0.67, SPP1 0.60) | ISG15 특이성 약함 → **TAM 공통 특성** |
+| H2 C1QC는 림프 응집(B cell) 쪽 | 겹치지 않음 | 3종 모두 약함(0.16–0.23) | **기각** |
+
+추가로, macrophage 밀도를 통제해도 SPP1~ISG15는 8명 전원에서 같은 spot에 함께 많았다.
+
+![H4: SPP1 / C1QC / Malignant (P16_T1)](docs/figures/phase3_03_overlay_H4_SPP1_tumor_P16_T1.png)
+![H3: ISG15 / C1QC / T cell (P19_T1)](docs/figures/phase3_03_overlay_H3_ISG15_Tcell_P19_T1.png)
+![TAM × 조직 맥락 부분상관 (8명 중앙값)](docs/figures/phase3_03_tam_context_partial_spearman_heatmap.png)
+
+**Phase 2c와의 연결**: Phase 2c의 sample 단위 연관(ISG15 TAM × T, r = 0.835)이 spot 단위에서도 나타났다. ISG15 TAM을 다른 TAM과 가르는 IFN-γ 모듈(CXCL9/10)이 T cell 모집 chemokine이라는 점과도 같은 방향이다.
+
+**견고성**: 물리적으로 불가능한 세포 수가 추정된 spot을 제외해도 핵심 결론은 유지되었고(Appendix A2), ISG15 비중이 높은 spot이 저품질 spot에 몰려 있지 않았다(A1). 18개 section 지도 전체와 상세 과정은 `phase3_project/03_niche_analysis.ipynb` 참고.
+
+> **한계**
+> - spot(55 µm) 안의 공존이며, 이웃 spot 간 근접·세포 간 상호작용·인과는 알 수 없다.
+> - 지도 판정은 육안 기반이며, 정량 판정의 독립 단위는 환자 8명이다.
+> - 반복적으로 나타나는 cell type 조합(niche)을 NMF 등으로 분해하는 분석은 향후 과제로 남겼다.
+
 ---
 
 # Methodology
