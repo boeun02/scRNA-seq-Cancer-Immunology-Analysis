@@ -1,0 +1,17 @@
+universe,setting,group,signature,overlap,sig_size,expected,p
+"raw_all (41,861)",all genes,C1QC-associated TAM,Activated C1QC+ TAMs,14,25,0.03,7.134991822636103e-36
+"raw_all (41,861)",all genes,C1QC-associated TAM,Resting C1QC+ TAMs,9,25,0.03,4.643722988373708e-21
+"raw_all (41,861)",all genes,SPP1-associated TAM,SPP1+ TAMs,8,25,0.03,2.4472470255393e-18
+"raw_all (41,861)",all genes,ISG15-associated TAM,ISG15+ TAMs,15,25,0.03,4.5057147977397505e-39
+"raw_all (41,861)",scoring markers removed,C1QC-associated TAM,Activated C1QC+ TAMs,7,17,0.02,4.324853884565386e-17
+"raw_all (41,861)",scoring markers removed,C1QC-associated TAM,Resting C1QC+ TAMs,5,17,0.02,1.2141861374275224e-11
+"raw_all (41,861)",scoring markers removed,SPP1-associated TAM,SPP1+ TAMs,6,20,0.024,8.165467036305021e-14
+"raw_all (41,861)",scoring markers removed,ISG15-associated TAM,ISG15+ TAMs,11,20,0.024,3.617561460216178e-28
+"mac_expressed (27,761)",all genes,C1QC-associated TAM,Activated C1QC+ TAMs,14,25,0.045,2.234417892014629e-33
+"mac_expressed (27,761)",all genes,C1QC-associated TAM,Resting C1QC+ TAMs,9,25,0.045,1.8591291437705147e-19
+"mac_expressed (27,761)",all genes,SPP1-associated TAM,SPP1+ TAMs,8,25,0.045,6.493382372887873e-17
+"mac_expressed (27,761)",all genes,ISG15-associated TAM,ISG15+ TAMs,15,25,0.045,2.1291285456378034e-36
+"mac_expressed (27,761)",scoring markers removed,C1QC-associated TAM,Activated C1QC+ TAMs,7,17,0.031,7.646988811748226e-16
+"mac_expressed (27,761)",scoring markers removed,C1QC-associated TAM,Resting C1QC+ TAMs,5,17,0.031,9.427286682031489e-11
+"mac_expressed (27,761)",scoring markers removed,SPP1-associated TAM,SPP1+ TAMs,6,20,0.036,9.55391804319723e-13
+"mac_expressed (27,761)",scoring markers removed,ISG15-associated TAM,ISG15+ TAMs,11,20,0.036,3.3139259319983766e-26
