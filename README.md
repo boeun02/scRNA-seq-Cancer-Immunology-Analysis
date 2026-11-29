@@ -4,32 +4,42 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ---
 
-## KEY Findings
-- **Canonical TAM state 독립성**: C1QC/SPP1/ISG15-associated TAM이 vs-rest·pairwise 직접비교 모두에서 각자의 signature를 유지 (transcriptional 분리 이중검증)
-- **Pan-cancer 재현성**: 8개 암종에서 subtype 구조 재현 — C1QC는 보편적, SPP1·ISG15는 암종 특이적 분포
-- **ISG15+ IFN-TAM의 면역 생태계 특이성**: sample-level에서 ISG15+ TAM만 lymphoid/NK niche와 유의하게 연관 (T cell r=0.84, FDR<0.05); C1QC·SPP1은 FDR 보정 후 비유의 -> 특정 immune niche와의 선택적 결합 시사
-- **(진행중) Spatial 검증**: 위 연관을 spatial transcriptomics niche 분석으로 확인 중
+## Key Findings
+- **세 TAM state의 구분 (Phase 2a)**: C1QC/SPP1/ISG15-associated TAM은 앵커 논문 signature와 각각 14/25, 8/25, 15/25 overlap을 보였고, 초기 분류에 쓴 marker를 제외해도 우연 기대값을 크게 넘었다. TAM 간 직접 비교에서도 각자의 program이 유지되었다.
+- **독립 데이터에서의 재현 (Phase 2b)**: 폐암에서 만든 signature가 8개 암종(GSE154763)의 원저자 라벨 그룹 15개 중 12개를 같은 암종 안에서 1위로 다시 찾았다(SPP1 4/4, ISG15 3/3).
+- **ISG15 TAM과 lymphoid 생태계 (Phase 2c)**: sample 단위에서 FDR을 통과한 연관은 모두 ISG15 TAM이었다(T cell r = 0.835, q = 0.0035). 환자를 한 명씩 제외해도 방향이 유지되었다.
+- **공간에서의 위치 (Phase 3)**: spot 단위에서 ISG15 TAM은 TAM 중 T cell과 가장 강하게 공존했고(0.56, 8/8명), SPP1 TAM은 TAM 중 종양에 가장 가까웠다(8/8명, p ≈ 0.008).
 
 ---
 
 ## Research Question
-> **Phase 1**  
-> GEO 공개 데이터(GSE127465)를 직접 전처리해서 폐암 tumor-infiltrating immune cell을 UMAP으로 시각화하고 세포 타입을 annotation할 수 있는가?
+> **Phase 1** — 공개 데이터(GSE127465)를 raw부터 직접 전처리하여 폐암 종양 내 면역세포를 annotation할 수 있는가?
 
-> **Phase 2**  
-> "폐암 TME에서 macrophage-associated immune state(C1QC / SPP1 / ISG15 program)는 단일 데이터셋 내에서 통계적으로 구별 가능하며, pan-cancer 코호트에서도 재현 가능한 패턴으로 관찰되는가? 또한 annotation의 불확실성이 있는 population은 transcriptional evidence로 어떻게 해소되는가? 나아가 sample 간 TAM subtype 차이는 전체 TME immune ecosystem의 차이와 연결되는가?"
-> 
+> **Phase 2a** — 폐암 TME의 macrophage는 C1QC / SPP1 / ISG15-associated TAM으로 구별되는가? 이 구분은 순환 논리 없이 독립된 근거로 뒷받침되는가?
 
-> **Phase 3**  
-> “scRNA-seq에서 정의한 C1QC-associated 및 SPP1-associated TAM program은 종양 조직 내에서 서로 다른 spatial niche 및 local cellular context와 연관되는가?”
-> 
+> **Phase 2b** — 이 TAM 구분은 다른 데이터셋(8개 암종, GSE154763)에서도 재현되는가?
+
+> **Phase 2c** — sample 간 TAM subtype 구성의 차이는 전체 면역세포 구성의 차이와 연관되는가?
+
+> **Phase 3** — 세 TAM program은 종양 조직 안에서 서로 다른 위치에 있으며, 어떤 세포와 같은 공간에 공존하는가? Phase 2c의 sample 단위 연관은 spot 단위 공존으로도 나타나는가?
 
 ---
 
 ## Background
-- Single-cell RNA sequencing(scRNA-seq)은 개별 세포 수준에서 유전자 발현을 측정한다.  
-- Tumor Microenvironment(TME)는 암세포와 면역세포, 기질세포가 공존하는 복잡한 생태계로, 면역치료 반응의 핵심 결정 인자로 주목받고 있다.  
-- 본 프로젝트는 TAM-associated transcriptional state를 세포 단위에서 탐색한 뒤 sample-level immune ecosystem 및 spatial niche와의 연결을 단계적으로 분석하는 것을 목표로 한다.
+- 종양 연관 대식세포(TAM)는 종양 미세환경(TME)에서 가장 많은 면역세포 중 하나이며, 면역치료 반응에 영향을 주는 이질적인 집단이다.
+- 단일세포 연구들은 TAM을 C1QC⁺(조직 상주 계열), SPP1⁺(단핵구 유래, 종양 촉진 성향), ISG15⁺(interferon 반응) 등의 program으로 나누어 왔다(Zhang et al., 2020; Cheng et al., 2021). 특히 CXCL9와 SPP1의 대비는 종양의 면역 상태와 예후를 가르는 축으로 보고되었다(Bill et al., 2023).
+- 그러나 scRNA-seq는 조직을 해리하는 과정에서 세포의 위치 정보를 잃는다. 반대로 spatial transcriptomics(Visium)는 위치를 보존하지만 spot 하나에 여러 세포가 섞인다. 본 프로젝트는 scRNA-seq로 TAM program을 정의하고, 이를 reference로 Visium 데이터를 분해(deconvolution)하여 두 해상도를 연결한다.
+
+---
+
+## Limitations
+- **독립 단위의 수**: 분석의 독립 단위는 환자다. scRNA-seq은 tumor 환자 7명(상관 분석은 6명), Visium은 8명으로, sample·section·spot 수가 많아도 일반화는 환자 수에 제한된다. leave-one-patient-out으로 단일 환자 의존성은 확인했으나 이 한계 자체를 해결하지는 못한다.
+- **비율 데이터(compositional)**: 세포 비율은 합이 1이므로 한 세포가 늘면 다른 세포가 자동으로 줄어든다. 비율 간 상관(Phase 2c)과 공간 비율 비교(Phase 3)는 이 구조적 의존성의 영향을 받는다(Aitchison, 1986).
+- **세포 단위 통계**: DEG의 p값은 세포를 독립 관측으로 취급하므로 환자 간 재현성을 뜻하지 않는다(Squair et al., 2021).
+- **deconvolution에는 정답이 없다**: cell2location 결과는 추정치이며, 정확도 대신 생물학적 일관성과 sanity check로 평가하였다. ISG15 TAM은 공간에서 다른 TAM과 부분적으로만 구분된다.
+- **공존 ≠ 상호작용**: spot(55 µm) 안의 공존은 세포 간 접촉이나 인과를 뜻하지 않는다.
+- **사후 분석**: ISG15–SPP1 log-ratio 등 일부 분석은 결과 확인 후 설계되었으므로 탐색적으로 해석한다.
+- **향후 과제**: NMF 기반 niche 분해, 독립 코호트에서의 공간 재현.
 
 ---
 
