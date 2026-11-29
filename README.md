@@ -427,45 +427,6 @@ cell2location이 추정한 spot별 q05 abundance로 세 TAM program의 조직 �
 
 ---
 
-# Methodology
-
-```
-## Methodology
-
-Phase 1 — 전처리 & Cell-type annotation
-  GSE127465 → QC/Norm/HVG/PCA/Harmony/UMAP/Leiden
-  → Broad annotation (Fig 1E marker) → MoMøDC 후보 추출
-  → Fig 5B score로 재정제 → Mac_like 확정
-
-     ▼
-
-Phase 2a — TAM subtype 정의 & 검증 (GSE127465)
-  Mac_like 재클러스터링 → gene-set score로 초기 annotation
-  → DEG-A (vs-rest, S3 signature 검증) → 최종 annotation
-  → DEG-B (canonical state pairwise 직접 비교)
-  → sample별 / 전체 TME 조성 분석
-
-     ▼
-
-Phase 2b — Pan-cancer 재현 (GSE154763, 8개 암종)
-  외부 annotation 매핑 → 암종별 조성 비교
-  → marker score 교차검증 (exploratory)
-
-     ▼
-
-Phase 2c — Sample-level immune ecosystem (GSE127465)
-  TAM subtype × broad immune 조성 상관
-  → Spearman → permutation(10k) → BH-FDR
-
-     ▼
-
-Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
-  Visium QC → scRNA reference 기반 cell2location deconvolution
-  → C1QC/SPP1 TAM의 spatial distribution 추정
-  → 주변 조성·neighborhood 비교 → niche 해석
-```
----
-
 # Data
 이 프로젝트는 GEO 공개 데이터를 사용합니다.
 
