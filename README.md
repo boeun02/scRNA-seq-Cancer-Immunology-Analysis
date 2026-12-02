@@ -628,7 +628,11 @@ De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-smal
 **Phase 4 — Complement & IFN **
 - phase 4-01 외부 기준으로 IFN 유도 유전자 분류 용도의 hallmark gene set download url: https://www.gsea-msigdb.org/gsea/msigdb/human/collections.jsp  
   - download file: H: hallmark gene sets(browse 50 gene sets)
-  - version: MSigDB v2026.2.Hs (h.all.v2026.2.Hs.symbols.gmt), 2026-12-02 다운로드 
+  - version: MSigDB v2026.2.Hs (h.all.v2026.2.Hs.symbols.gmt), 2026-12-02 다운로드
+- phase 4-01 C2의 IFN-γ 유도 여부 확인
+  - Strunk 1985: Strunk, Cole, Perlmutter, Colten (1985). γ-Interferon increases expression of class III complement genes C2 and factor B in human monocytes and in murine fibroblasts transfected with human C2 and factor B genes. Journal of Biological Chemistry, 260(28), 15280–15285. PMID 2866182
+  - Lappin 1990: Lappin, Birnie, Whaley (1990). Modulation by interferons of the expression of monocyte complement genes. Biochemical Journal, 268(2), 387–392. 
+gla
 
 ## Methods & tools
 - Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
