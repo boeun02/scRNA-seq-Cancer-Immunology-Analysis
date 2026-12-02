@@ -75,8 +75,8 @@ P3_REFERENCE_H5AD = BASE_P3_PREPRO / 'phase3_reference_GSE127465.h5ad'  # Phase3
 # Phase 4: Complement & IFN 
 
 BASE_P4 = Path('.') / 'dataset' / 'phase4'
-P4_HALLMARK_GMT = BASE_P4 / 'h.all.v2026.2.Hs.symbols.gmt'                 # MSigDB hallmark gene set
-
+P4_HALLMARK_GMT = BASE_P4 / 'h.all.v2026.2.Hs.symbols.gmt'               # MSigDB hallmark gene set
+P4_GENE_SETS_CSV = BASE_P4 / 'phase4_gene_sets.csv'                      # Phase4 분석용 gene set (complement, IFN, TAM marker)
 
 
 # ------------------------------------------------------------------------------
