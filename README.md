@@ -625,6 +625,11 @@ De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-smal
 - Visium spot QC (total UMI > 800), q05 abundance, cell2location deconvolution 프로토콜 참조
 - 본 프로젝트는 De Zuani의 자체 reference/명명축과 독립적으로, Nguyen(면역) + Zilionis(비면역) 기반 reference를 적용하여 동일 공간 생물학에 수렴하는지 검증
 
+**Phase 4 — Complement & IFN **
+- phase 4-01 외부 기준으로 IFN 유도 유전자 분류 용도의 hallmark gene set download url: https://www.gsea-msigdb.org/gsea/msigdb/human/collections.jsp  
+  - download file: H: hallmark gene sets(browse 50 gene sets)
+  - version: MSigDB v2026.2.Hs (h.all.v2026.2.Hs.symbols.gmt), 2026-12-02 다운로드 
+
 ## Methods & tools
 - Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
 - Korsunsky I, et al. *Fast, sensitive and accurate integration of single-cell data with Harmony.* Nat Methods. 2019.
