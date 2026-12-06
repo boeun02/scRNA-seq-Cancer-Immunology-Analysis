@@ -76,8 +76,14 @@ P3_REFERENCE_H5AD = BASE_P3_PREPRO / 'phase3_reference_GSE127465.h5ad'  # Phase3
 
 BASE_P4 = Path('.') / 'dataset' / 'phase4'
 P4_HALLMARK_GMT = BASE_P4 / 'h.all.v2026.2.Hs.symbols.gmt'               # MSigDB hallmark gene set
-P4_GENE_SETS_CSV = BASE_P4 / 'phase4_gene_sets.csv'                      # Phase4 분석용 gene set (complement, IFN, TAM marker)
 
+P4_CSV_DIR = Path('.') / 'dataset' / 'phase4'
+P4_GENE_SETS_CSV = P4_CSV_DIR / 'phase4_gene_sets.csv'                   # Phase4 분석용 gene set (complement, IFN, TAM marker)
+SCORES_CSV = P4_CSV_DIR / 'phase4_scores.csv'                            # Phase4 분석용 gene set score (C1q, IFN-α, IFN-γ)
+P4_SENS_SCORES_CSV = P4_CSV_DIR / 'phase4_sensitivity_scores.csv'        # Phase4 분석용 민감도 점수 (C1q, IFN-α, IFN-γ)
+P4_SENS_PER_PATIENT_CSV = P4_CSV_DIR / 'phase4_sensitivity_per_patient.csv'  # Phase4 03-2: 민감도별 subtype × 환자 부분상관 ρ
+P4_SENS_COMPARE_CSV = P4_CSV_DIR / 'phase4_sensitivity_compare.csv'      # Phase4 03-2: 민감도 vs 주 분석 비교 (중앙값 ρ, 부호, BH p)
+P4_SIZE_MATCH_CSV = P4_CSV_DIR / 'phase4_size_matched_random_IFNg.csv'   # Phase4 03-3: IFN-γ random size-matched sampling 결과
 
 # ------------------------------------------------------------------------------
 
