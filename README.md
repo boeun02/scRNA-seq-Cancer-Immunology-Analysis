@@ -23,6 +23,8 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 > **Phase 3** — 세 TAM program은 종양 조직 안에서 서로 다른 위치에 있으며, 어떤 세포와 같은 공간에 공존하는가? Phase 2c의 sample 단위 연관은 spot 단위 공존으로도 나타나는가?
 
+> **Phase 4**  — 같은 TAM 세포 안에서 C1q 프로그램과 IFN 프로그램은 함께 켜지는가, 서로 베타적인가? 이 관계는 TAM subtype마다 다른가?
+
 ---
 
 ## Background
@@ -426,6 +428,29 @@ cell2location이 추정한 spot별 q05 abundance로 세 TAM program의 조직 �
 > - spot(55 µm) 안의 공존이며, 이웃 spot 간 근접·세포 간 상호작용·인과는 알 수 없다.
 > - 지도 판정은 육안 기반이며, 정량 판정의 독립 단위는 환자 8명이다.
 > - 반복적으로 나타나는 cell type 조합(niche)을 NMF 등으로 분해하는 분석은 향후 과제로 남겼다.
+
+
+---
+
+# Phase 4. Complement and IFN 
+C1q는 죽은 세포를 염증 없이 치우는 항상성 분자이고 IFN은 면역을 키우는 신호이다. 그런데 TAM에서는 C1q 프로그램(C1QC TAM)과 IFN 프로그램(ISG15 TAM)이 모두 종양 편에 서는 것으로 보고된다. 면역을 정리하거나 켜는 분자가 왜 TAM에서 함께 종양 편에 서는가?  
+앞 Phase에서 두 프로그램이 완전히 분리된 집단이 아닐 수 있다는 단서가 있었다. ISG15 TAM 세포의 약 80%는 저자 라벨상 C1QC 계열(tMac3/tMac8)에서 왔고(Phase 2a), 공간에서도 C1QC TAM과 부분적으로만 분리되었다(Phase 3). Phase 2c가 샘플 단위, Phase 3이 spot 단위로 TAM을 봤다면, Phase 4는 세포 하나 단위로 내려가 같은 TAM 안에서 두 프로그램의 관계를 본다.
+
+## Phase4a-1. gene set definition(C1q, IFN-I, IFN-II)
+**가설(결과 확인 전 작성)**  
+- H1: TAM 내부에서 C1q 프로그램과 IFN-I 프로그램은 음의 상관을 보인다.
+  - C1q는 1형 IFN 생산을 억제할 수 있다 (Lood 2009; Son 2015).
+- H2(탐색적): C1q 프로그램과 IFN-II 프로그램의 관계는 방향을 사전에 예측하지 않는다.
+  - C1q가 CD8⁺ T 세포의 IFN-γ를 증가시킨다는 보고(Eddens 2024)와 억제한다는 보고(Ling 2018)가 공존한다.
+
+결과를 보기 전에 검출 기준과 세트 구성 규칙을 먼저 정했고, 정의 과정에서 발견한 문제에 따라 설계를 바꿨다.
+
+| 결정 | 근거 | 결과 |
+|---|---|---|
+| 검출 기준 | 대조군 유전자로 배경 수준 측정 (TAM 내 CD3E 최대 0.8%, T cell 내 CD3E 12.6%) | 0.8% 이하 제외 / 12.6% 이상 주 세트 |
+| C1q 세트 | 고전경로 유전자 중 C2만 검출 통과 → 사람 단핵구에서 IFN-γ·IFN-α로 유도됨 (Strunk 1985; Lappin 1990) | C1QA/B/C만 사용, C2는 민감도 |
+| 검출 판정 단위 | TAM 합친 기준은 ISG15 TAM(약 5%) 프로그램을 희석 (CXCL9: ISG15 54.6% vs 합친 기준 미달) | subtype별 판정 (한 subtype이라도 통과하면 포함) |
+| IFN 1형/2형 분리 | Hallmark 차집합 결과 IFIT1은 2형 전용, ISG15·MX1은 공통으로 분류 → 생물학과 불일치 | 원 세트 + 부분상관으로 변경, 차집합은 민감도 |
 
 ---
 
