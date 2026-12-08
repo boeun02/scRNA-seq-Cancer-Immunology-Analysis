@@ -1,6 +1,6 @@
 # scRNA-seq Cancer Immunology Analysis
 
-Single-cell RNA sequencing pipeline for reproducible macrophage-associated immune state characterization in lung cancer tumor microenvironment
+scRNA-seq and spatial transcriptomics analysis of tumor-associated macrophage (TAM) programs in the NSCLC tumor microenvironment
 
 ---
 
@@ -9,6 +9,7 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 - **독립 데이터에서의 재현 (Phase 2b)**: 폐암에서 만든 signature가 8개 암종(GSE154763)의 원저자 라벨 그룹 15개 중 12개를 같은 암종 안에서 1위로 다시 찾았다(SPP1 4/4, ISG15 3/3).
 - **ISG15 TAM과 lymphoid 생태계 (Phase 2c)**: sample 단위에서 FDR을 통과한 연관은 모두 ISG15 TAM이었다(T cell r = 0.835, q = 0.0035). 환자를 한 명씩 제외해도 방향이 유지되었다.
 - **공간에서의 위치 (Phase 3)**: spot 단위에서 ISG15 TAM은 TAM 중 T cell과 가장 강하게 공존했고(0.56, 8/8명), SPP1 TAM은 TAM 중 종양에 가장 가까웠다(8/8명, p ≈ 0.008).
+- **TAM 내부 C1q–IFN 관계 (Phase 4)**: 사전에 세운 가설(C1q ~ IFN-I 음의 상관)은 지지되지 않았고, 주 분석과 민감도 분석 7종 모두에서 subtype 전반의 일관된 관계는 확인되지 않았다. 환자 6명 설계의 검출력 한계를 함께 고려해야 한다.
 
 ---
 
@@ -23,23 +24,71 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 > **Phase 3** — 세 TAM program은 종양 조직 안에서 서로 다른 위치에 있으며, 어떤 세포와 같은 공간에 공존하는가? Phase 2c의 sample 단위 연관은 spot 단위 공존으로도 나타나는가?
 
+> **Phase 4** — TAM 한 세포 안에서 C1q 프로그램과 IFN 반응 프로그램은 함께 켜지는가, 서로 배타적인가?
+
 ---
 
 ## Background
 - 종양 연관 대식세포(TAM)는 종양 미세환경(TME)에서 가장 많은 면역세포 중 하나이며, 면역치료 반응에 영향을 주는 이질적인 집단이다.
 - 단일세포 연구들은 TAM을 C1QC⁺(조직 상주 계열), SPP1⁺(단핵구 유래, 종양 촉진 성향), ISG15⁺(interferon 반응) 등의 program으로 나누어 왔다(Zhang et al., 2020; Cheng et al., 2021). 특히 CXCL9와 SPP1의 대비는 종양의 면역 상태와 예후를 가르는 축으로 보고되었다(Bill et al., 2023).
 - 그러나 scRNA-seq는 조직을 해리하는 과정에서 세포의 위치 정보를 잃는다. 반대로 spatial transcriptomics(Visium)는 위치를 보존하지만 spot 하나에 여러 세포가 섞인다. 본 프로젝트는 scRNA-seq로 TAM program을 정의하고, 이를 reference로 Visium 데이터를 분해(deconvolution)하여 두 해상도를 연결한다.
+- 마지막으로 TAM의 대표 기능 축인 보체 C1q(면역 복합체·사멸세포 정리)와 interferon 반응(면역 활성화)이 같은 TAM 안에서 어떤 관계에 있는지 본다.
 
 ---
 
-## Limitations
-- **독립 단위의 수**: 분석의 독립 단위는 환자다. scRNA-seq은 tumor 환자 7명(상관 분석은 6명), Visium은 8명으로, sample·section·spot 수가 많아도 일반화는 환자 수에 제한된다. leave-one-patient-out으로 단일 환자 의존성은 확인했으나 이 한계 자체를 해결하지는 못한다.
-- **비율 데이터(compositional)**: 세포 비율은 합이 1이므로 한 세포가 늘면 다른 세포가 자동으로 줄어든다. 비율 간 상관(Phase 2c)과 공간 비율 비교(Phase 3)는 이 구조적 의존성의 영향을 받는다(Aitchison, 1986).
-- **세포 단위 통계**: DEG의 p값은 세포를 독립 관측으로 취급하므로 환자 간 재현성을 뜻하지 않는다(Squair et al., 2021).
-- **deconvolution에는 정답이 없다**: cell2location 결과는 추정치이며, 정확도 대신 생물학적 일관성과 sanity check로 평가하였다. ISG15 TAM은 공간에서 다른 TAM과 부분적으로만 구분된다.
-- **공존 ≠ 상호작용**: spot(55 µm) 안의 공존은 세포 간 접촉이나 인과를 뜻하지 않는다.
-- **사후 분석**: ISG15–SPP1 log-ratio 등 일부 분석은 결과 확인 후 설계되었으므로 탐색적으로 해석한다.
-- **향후 과제**: NMF 기반 niche 분해, 독립 코호트에서의 공간 재현.
+## Methodology
+
+### Phase 1 — 전처리 & Cell-type annotation (GSE127465)
+1. QC / Normalization / HVG / PCA / Harmony / UMAP / Leiden
+2. Broad annotation (Zilionis Fig 1E marker) → Mo/Mø/DC 후보 추출
+3. Fig 5B score로 재정제 → Mac_like 확정
+
+⬇️
+
+### Phase 2a — TAM subtype 정의 & 검증 (GSE127465)
+1. Mac_like 재클러스터링 → gene-set score로 초기 annotation
+2. DEG-A (vs-rest) + Table S3 signature overlap (hypergeometric, 분류 marker 제외 민감도)
+3. 원저자 라벨 대조 → 최종 annotation (C1QC / SPP1 / ISG15 + 비-TAM 2종)
+4. DEG-B (canonical TAM 간 pairwise 비교)
+5. sample별 TME 조성 (blood = negative control)
+
+⬇️
+
+### Phase 2b — Pan-cancer 재현 (GSE154763, 8개 암종)
+1. tumor macrophage 추출 → 원저자 라벨 기반 암종별 분포
+2. 폐암 DEG-A signature로 점수화 → 암종 내 라벨 그룹 순위로 독립 재현 판정
+
+⬇️
+
+### Phase 2c — Sample-level immune ecosystem (GSE127465, tumor 16 sample / 6명)
+1. TAM subtype × 면역세포 조성
+2. Spearman → permutation (10k) → BH-FDR
+3. leave-one-patient-out → ISG15/SPP1 log-ratio (post hoc)
+
+⬇️
+
+### Phase 3 — Spatial 분석 (E-MTAB-13530 Visium, tumor 18 section / 8명)
+1. reference 재구성 (tumor-only, 40,954 cells / 20 types) + Visium QC
+2. cell2location (Step A: NB regression → Step B: spatial mapping)
+3. deconvolution sanity check
+4. TAM 3종 공간 분포 지도 → 가설 (정성)
+5. 부분 Spearman (밀도 통제) → 환자 8명 판정 (정량)
+
+⬇️
+
+### Phase 4a — C1q / IFN gene set 정의 & 점수화 (GSE127465, tumor 6명 / 3,612 TAM)
+1. 대조 유전자로 검출 기준(0.8% / 12.6%) 사전 설정 → subtype별 적용
+2. C1q 세트(C1QA/B/C, IFN 유도 유전자 C2 제외) + Hallmark IFN-α / IFN-γ 세트
+3. `score_genes` 점수화 (민감도: IFN 축만 UCell)
+4. depth(total_counts) 의존성 확인 → 이후 모든 상관에서 통제
+5. IFN-α ~ IFN-γ 분리 가능성 판정 (|ρ| > 0.7) → C1QC는 분리, SPP1·ISG15는 IFN 한 축
+
+⬇️
+
+### Phase 4b — TAM subtype 내 C1q ~ IFN 상관
+1. subtype × 환자별 Spearman 부분상관 (depth 통제)
+2. 환자별 ρ → Wilcoxon 부호순위 → 4개 검정 BH
+3. 민감도: Fisher z 메타분석, C1q + C2, calling marker 제거, subtype별 규칙, UCell, 차집합 세트, 세트 크기 맞춤 (1,000회)
 
 ---
 
@@ -55,15 +104,15 @@ GSE127465 (Zilionis 2019, NSCLC, inDrop; 26 samples, tumor + blood)를 QC 후 44
 
 ![Phase1 Broad Cell-Type Annotation](docs/figures/phase1_broad_celltype_annotation.png)
 
-상세 (파라미터, 세포 분포, QC 임계값 검증): [phase1_scrna/README.md](phase1_scrna/README.md)
+상세 과정은 `phase1_scrna/01_geo_pipeline.ipynb`(전처리·broad annotation), `02_macrophage_input_construction.ipynb`(Mac_like 추출), `03_qc_threshold_validation.ipynb`(QC 임계값 검증) 참고.
 
 ---
 
 # Phase 2: Macrophage-Associated Immune State Analysis
 
 앵커 논문(Nguyen et al., *Cancer Immunol Res* 2026)의 pan-cancer macrophage lineage 분류를 참조하여,
-GSE127465 폐암 데이터에서 C1QC-, SPP1-, ISG15-associated TAM program의 전사적 특징을 탐색하고
-별도 pan-cancer 데이터에서 관련 macrophage state 분포를 비교하였다.
+GSE127465 폐암 데이터에서 C1QC-, SPP1-, ISG15-associated TAM program을 정의·검증하고,
+별도 pan-cancer 데이터(GSE154763)에서 이 구분이 원저자 라벨과 독립적으로 재현되는지 확인하였다.
 
 > 데이터 원논문: Zilionis et al., *Immunity* 2019 (GSE127465) / 앵커 논문: Nguyen TDT et al., *Cancer Immunol Res* 2026;14:350–66
 
@@ -93,7 +142,7 @@ Leiden resolution은 0.1~0.7에서 silhouette score로 비교하였고(0.1이 �
 | ISG15-associated TAM | ISG15+ | 15 / 25 | 4.5e-39 | 11 / 20 | 3.6e-28 |
 | FCN1+ monocyte-like | — | 0 / 25 | — | — | — |
 
-(universe = 41,861 genes, 우연 기대 overlap ≈ 0.02–0.03개. universe를 macrophage 발현 유전자 27,761개로 바꿔도 결론 동일)
+(universe = 41,861 genes, 우연 기대 overlap ≈ 0.02–0.03개. universe를 macrophage 발현 유전자 27,761개로 바꿔도 결론 동일. 전체 결과: `docs/results/tam_signature_overlap_hypergeom.csv`)
 
 **순환 검증:** 초기 calling에 사용한 marker 21개는 이름을 붙일 때 쓴 유전자라 DEG에서 다시 나오는 것이 당연하다. 이를 DEG 리스트·signature·universe에서 모두 제외해도 overlap은 기대값을 크게 상회하여, 선택한 marker 밖에서도 앵커 논문과 같은 program이 관찰됨을 확인하였다.
 
@@ -131,14 +180,16 @@ C1QC, SPP1, ISG15-associated TAM 3개만 pairwise로 직접 비교(Wilcoxon)하�
 | FABP4⁺ tMac7-like macrophage | 273 | 5.5% |
 | ISG15-associated TAM | 261 | 5.3% |
 
-(총 4,965 cells. 재명명 라벨은 `GSE127465_mac_phase2a_deg_revised.h5ad`에 별도 컬럼으로 저장. Phase 2c·3은 기존 `tam_subtype_final` 기준)
+(총 4,965 cells. 재명명 라벨은 `GSE127465_mac_phase2a_deg_revised.h5ad`에 별도 컬럼으로 저장. Phase 2c·3·4는 기존 `tam_subtype_final` 기준이며, 바뀐 것은 FABP4⁺ tMac7-like의 이름뿐이다)
+
 ![Final TAM annotation](docs/figures/phase2_02_tam_subtype_revised_umap.png)
 
 ### 한계
-- DEG는 세포 단위 Wilcoxon이라 p값이 환자 수준 효과를 반영하지 않는다 (pseudoreplication; Squair 2021 *Nat Commun*).
+- DEG는 세포 단위 Wilcoxon이라 p값이 환자 수준 효과를 반영하지 않는다 (pseudoreplication; Squair et al., 2021).
 - hypergeometric은 유전자 간 독립을 가정하지만 같은 신호로 함께 움직이는 유전자가 있어 p값의 절대 크기는 과장될 수 있다.
-- C1QC 상위 DEG에 해리 스트레스 관련 즉시초기유전자(EGR1, JUN, FOS)가 포함된다 (van den Brink 2017 *Nat Methods*).
+- C1QC 상위 DEG에 해리 스트레스 관련 즉시초기유전자(EGR1, JUN, FOS)가 포함된다 (van den Brink et al., 2017).
 - ISG15-associated TAM은 261 cells로 작다.
+
 ---
 
 ## Phase 2a-3. Sample-level TAM composition & TME 구성 분석
@@ -154,7 +205,7 @@ annotation 이후의 비율 계산이므로 이 단계에서 새로운 상태가
 **tumor 샘플: 환자 간 차이**
 - tumor 샘플은 환자 7명(p1–p7)에서 18개이며, 같은 환자의 샘플끼리는 broad composition과 TAM composition이 거의 같았다. 따라서 샘플 간 차이의 대부분은 환자 간 차이다.
 - broad 구성: p3는 B cell 비중이 높았고, p7은 Mono/Macro/DC·Mixed myeloid 비중이 높았다.
-- TAM 구성: C1QC-associated TAM이 대부분 환자에서 가장 많았고, p1은 SPP1-associated TAM이 비슷하거나 약간 높았다. ISG15-associated TAM은 p4에서만 약 20%였고 나머지 환자는 2–10%였다. C1QC/SPP1 mixed-program candidate(= FABP4⁺ tMac7-like, 2a-2 참고)는 환자별로 약 1–10%였다.
+- TAM 구성: C1QC-associated TAM이 대부분 환자에서 가장 많았고, p1은 SPP1-associated TAM이 비슷하거나 약간 높았다. ISG15-associated TAM은 p4에서만 약 20%였고 나머지 환자는 2–10%였다. FABP4⁺ tMac7-like는 환자별로 약 1–10%였다.
 - p2 tumor 샘플 2개는 macrophage가 12, 13개뿐이라 비율 해석에서 제외한다.
 
 ![Overall TME Broad Cell-Type Composition](docs/figures/phase2_03_overall_tme_broad_celltype_composition_plot.png)
@@ -163,7 +214,7 @@ annotation 이후의 비율 계산이므로 이 단계에서 새로운 상태가
 
 **한계와 다음 단계로의 연결**
 - **독립 단위:** 독립 단위는 tumor 샘플이 아니라 환자(유효 6명: p1, p3–p7)다. 이 composition을 입력으로 하는 Phase 2c 상관 분석에서 이 문제를 함께 다룬다.
-- **분모 문제:** broad 비율의 분모에 Unresolved(종양·상피세포 포함)가 들어 있어, 종양세포가 많은 샘플은 면역세포 비율이 낮게 보일 수 있다. 같은 종류의 문제(비율·양이 분모에 따라 흔들림)는 Phase 2c(비율 간 상관)와 Phase 3(spot 단위 TAM 양이 대식세포 밀도에 따라 함께 변함)에서도 나타나며, Limitations에서 함께 정리한다.
+- **분모 문제:** broad 비율의 분모에 Unresolved(종양·상피세포 포함)가 들어 있어, 종양세포가 많은 샘플은 면역세포 비율이 낮게 보일 수 있다. 같은 종류의 문제는 Phase 2c(비율 간 상관)와 Phase 3(spot 단위 TAM 양이 대식세포 밀도에 따라 함께 변함)에서도 나타나며, Limitations에서 함께 정리한다.
 - **시각적 비교:** broad composition과 TAM composition의 대응은 그림으로 비교한 것이며, 통계적 관계는 Phase 2c에서 검정한다.
 - **임상 정보 없음:** 생존, 치료 반응 정보가 없어 예후와 연결할 수 없다.
 
@@ -212,7 +263,6 @@ signature(폐암 데이터)와 라벨(Cheng 2021 annotation)은 서로 독립적
 > - signature가 폐암에서 만들어졌으므로 암종 고유의 macrophage 특성은 반영하지 못한다.
 > - 암종별 환자 수가 2명(OV-FTC)–10명(THCA)으로 달라, 환자 수가 적은 암종은 암종 전체의 특성으로 일반화하기 어렵다.
 
-
 ---
 
 ## Phase 2c. Sample-level Immune Ecosystem 연관 분석 (Data — GSE127465)
@@ -238,8 +288,8 @@ ISG15-associated TAM이 많은 sample은 T·NK가 많고 Neutrophil이 적었다
 
 그 외 9개 조합 — C1QC(vs B, r = 0.538 / vs NK, r = −0.506), SPP1(vs Mixed myeloid, r = 0.629 / vs Mono/Macro/DC, r = 0.571 / vs T, r = −0.500), ISG15(vs Mixed myeloid, r = −0.576 / vs Mono/Macro/DC, r = −0.556), FCN1(vs Mixed T/neutrophil, r = −0.632 / vs NK, r = −0.585) — 은 permutation p < 0.05였으나 FDR 보정 후 유의하지 않았다. 이는 연관이 없다는 뜻이 아니라, n = 16에서 35개 조합을 보정한 조건에서는 확인되지 않았다는 뜻이다.
 
-![Spearman Correlation Heatmap](docs/figures/phase2_05_spearmen_correction_tam_subtype_proportion_and_broad_immune_ecosystem.png)
-![Selected TAM Subtype vs Immune Ecosystem Scatter Plots](docs/figures/phase2_05_Selected_TAM_subtype_proportion_vs_broad_immune_ecosystem_proportion.png)
+![Spearman Correlation Heatmap (별표: FDR q < 0.05)](docs/figures/phase2_05_spearman_correlation_tam_subtype_proportion_and_broad_immune_ecosystem.png)
+![ISG15 TAM vs Immune Ecosystem Scatter Plots (FDR 통과 4쌍)](docs/figures/phase2_05_Selected_TAM_subtype_proportion_vs_broad_immune_ecosystem_proportion.png)
 
 **견고성 확인: Leave-one-patient-out (LOPO)**
 
@@ -281,19 +331,21 @@ ratio의 상관은 ISG15 단독과 비슷하거나 약간 강했으며(n = 16에
 Phase 2c에서 ISG15-associated TAM이 많은 sample은 T·NK 세포도 많았다. 하지만 sample 단위 상관은 두 세포가 같은 종양에 함께 많다는 것까지만 보여줄 뿐, 실제로 가까이 위치하는지는 알려주지 않는다.
 Phase 3에서는 이를 공간 수준에서 확인한다.
 
-GSE127465로 tumor-only reference(40,954 cells / 20 cell types)를 구성하고, cell2location(Kleshchevnikov et al., 2022)으로 cell type별 발현 signature를 학습시켜 NSCLC Visium 데이터(E-MTAB-13530, tumor 18 sections / 8명, 39,299 spots)에 deconvolution하였다. 이를 통해 각 spot의 cell type abundance를 추정하고, 세 TAM program이 서로 다른 spatial niche에 위치하는지와 어떤 면역세포와 공존하는지를 분석하였다.
+GSE127465로 tumor-only reference(40,954 cells / 20 cell types)를 구성하고, cell2location(Kleshchevnikov et al., 2022)으로 cell type별 발현 signature를 학습시켜 NSCLC Visium 데이터(E-MTAB-13530, tumor 18 sections / 8명, 39,299 spots)에 deconvolution하였다. 이를 통해 각 spot의 cell type abundance를 추정하고, 세 TAM program이 조직 안에서 서로 다른 위치에 있는지와 어떤 세포와 공존하는지를 분석하였다.
 
-## Phase3a-1. cell2location reference 구성
+## Phase 3a-1. cell2location reference 구성
 cell2location은 spot의 전체 세포 조성을 분해하므로, reference는 tumor 조직에 존재하는 세포 유형을 모두 포함해야 한다. 이를 위해 GSE127465를 raw부터 다시 구성하였다.
 - blood library 8개 제거 (Visium은 tumor 절편)
-- 원 논문 기준으로 QC 재수행(유전자 ≥ 300, mito < 20%, Scrublet) — Phase 1보다 완화하여 비면역 세포를 최대한 보존
-- Phase 1에서 `Unresolved`로 묶었던 비면역 세포를 원저자 metadata로 복원(Malignant, Fibroblast, Endothelial 등)
+- 원 논문 기준으로 QC 재수행(유전자 ≥ 300, mito < 20%, Scrublet; Wolock et al., 2019) — Phase 1보다 완화하여 비면역 세포를 최대한 보존
+- Phase 1에서 `Unresolved`로 묶었던 비면역 세포를 원저자 metadata로 복원(Malignant, Fibroblast, Endothelial 등). broad lineage 판정에는 일반적인 lineage marker를 쓰고, 폐 조직 세포 유형과의 일치는 Human Lung Cell Atlas(Travaglini et al., 2020)를 기준으로 확인하였다.
 - **TAM 라벨**: Myeloid를 재클러스터링하여 lineage를 판정한 뒤, Phase 2에서 확정 TAM(C1QC/SPP1/ISG15)이었던 대식세포는 그 라벨을 그대로 이식하였다. 그 외 대식세포(Phase 2에 없던 세포, Phase 2에서 FCN1⁺였던 세포 등)는 kNN(k = 30, 확신도 ≥ 0.8)으로 라벨을 부여하고, 확신도 미달은 `Mac_other`로 두었다. 교차검증 정확도는 0.963이나, 라벨이 있는 세포 기준이므로 새로 라벨을 받은 세포에서는 이보다 낮을 수 있다.
 
 ![전체 reference: broad UMAP 위에 최종 라벨](docs/figures/phase3_00_reference_final_labels.png)
 ![myeloid만 확대: myeloid 재클러스터링 UMAP](docs/figures/phase3_00_myeloid_reclustering_umap.png)
 
-## Phase3a-2. E-MTAB-13530 Visium 전처리
+상세 과정은 `phase3_project/00_reference_construction.ipynb` 참고.
+
+## Phase 3a-2. E-MTAB-13530 Visium 전처리
 E-MTAB-13530(De Zuani et al., *Nat Commun* 2024)은 NSCLC tumor 20 sections, adjacent lung 16 sections, healthy donor 4 sections로 구성된다. 연구 질문이 종양 내 TAM의 공간 분포이므로 **tumor section 20개(8명; LUAD 5, LUSC 3)**만 사용하였다.
 
 원 논문의 cell2location 파이프라인을 따라 spot QC는 total UMI > 800 단일 컷오프를 적용하였다. mito 비율은 필터링하지 않았다. spot은 여러 세포가 섞인 값이라 세포 사멸로 바로 해석할 수 없고, mito가 높은 영역(괴사부 등)이 통째로 제거되는 공간 편향이 생길 수 있기 때문이다.
@@ -302,41 +354,34 @@ E-MTAB-13530(De Zuani et al., *Nat Commun* 2024)은 NSCLC tumor 20 sections, adj
 
 ![P11_T3, P11_T4 QC spatial](docs/figures/phase3_01_P11_T3_T4_qc_spatial.png)
 
-최종 **18 sections / 39,299 spots / 13,858 genes**(섹션별 min_cells = 3 필터 후 공통 유전자). C1QC, SPP1, ISG15, CD68, CSF1R 등 TAM marker는 모두 최종 유전자 목록에 포함되었다.
+최종 **18 sections / 39,299 spots / 13,858 genes**(섹션별 min_cells = 3 필터 후 공통 유전자). C1QC, SPP1, ISG15, CD68, CSF1R 등 TAM marker는 모두 최종 유전자 목록에 포함되었다. 상세 과정은 `phase3_project/01_preprocessing.ipynb` 참고.
 
-## Phase3b. cell2location Reference Signature 학습 및 Spatial Mapping
-Phase 3a-1의 reference와 3a-2의 Visium 데이터를 입력으로 사용하였다. 학습은 GPU가 필요하여 Google Colab에서 실행하였다.
+## Phase 3b. cell2location 학습 및 Spatial Mapping
+Phase 3a-1의 reference와 3a-2의 Visium 데이터를 입력으로 사용하였다. 학습은 GPU가 필요하여 Google Colab에서 실행하였다(`Step A - reference_ML (Regression Model).ipynb`, `Step B - cell2location_spatial_mapping (Cell2location Model).ipynb`).
 
-scRNA-seq Data는 Phase3a-1에서 구축한 tumor-only reference(40,954 cells / 20 cell types)를 사용한다.   
-면역세포의 경우
-  - 면역 세포는 TAM 3종(C1QC+, SPP1+, ISG15+ associated TAM)을 포함한 고해상도 라벨 -> 확정 TAM 라벨은 Phase 2 라벨을 그대로 이식했고 라벨이 없던 Macrophage에는 kNN사용 , confidence < CUT인 대식세포는 `Mac_other`
-  - 그 외 myeloid: Mono, Mac_alveolar, DC1, DC2_MonoDC, DC3, Cycling
-  - 림프구·과립구는 broad 커버리지(T cell, T/NK, B cell, Plasma cell, Neutrophil, Mast cell)    
- 비면역세포의 경우   
-  - 비면역 세포(Malignant/Epithelial_normal/Fibroblast/Endothelial)는 broad 커버리지
-Spatial Visium Data는 Phase 3a-2에서 병합한 E-MTAB-13530 tumor 데이터(39,299 spots x 13,858 genes (18 sections / 8 patients))를 사용한다.
-
-cell2location의 RegressionModel로 celltype별 발현 signature추정한다. 단순 평균 대신 NB regresstion을 사용하는 이유는 scRNA-seq count의 과분산을 다루면서 library 간 기술적 차이를 공변량(batch_key=library)으로 보정한 cell type별 기대 발현량을 얻기 위해서이다.
-이후 GPU가 필요하여 학습은 Google Colab에서 실행했다.
+cell type별 발현 signature는 cell2location의 `RegressionModel`(Negative Binomial regression)로 추정하였다. 단순 평균 대신 NB regression을 사용하는 이유는 scRNA-seq count의 과분산을 다루면서 library 간 기술적 차이를 공변량(`batch_key = library`)으로 보정한 cell type별 기대 발현량을 얻기 위해서다.
 
 **Step A. Reference signature (RegressionModel)**
-- 입력: reference 40,954 cells / 20 cell types, `filter_genes` 후 15,022 genes
+- 입력: reference 40,954 cells / 20 cell types, `filter_genes`(공식 튜토리얼 권장값) 후 15,022 genes
 - 설정: `labels_key = ref_label`, `batch_key = library`
-- 학습: 250 epochs
+- 학습: 250 epochs, `seed = 42`
 - 출력: signature 행렬 15,022 genes × 20 cell types
 
 **Step B. Spatial mapping (Cell2location)**
 - 입력: Visium 39,299 spots, reference signature와 공통 유전자 **11,566개**
 - 설정: `batch_key = section_id`, `N_cells_per_location = 30`, `detection_alpha = 20`
-- 학습: 30,000 epochs
-- 출력: spot × cell type abundance. 이후 분석에는 posterior의 5% 분위수(q05)를 사용한다.
+- 학습: 30,000 epochs, `seed = 42`
+- 출력: spot × cell type abundance. 이후 분석에는 posterior의 5% 분위수(q05), 즉 "최소한 이만큼은 있다"고 높은 확신을 가질 수 있는 값을 사용한다.
+
+| 하이퍼파라미터 | 값 | 근거 / 한계 |
+|---|---|---|
+| `N_cells_per_location` | 30 | 튜토리얼 값. 튜토리얼은 조직 이미지에서 핵을 세어 조정하길 권장하나, 이 데이터의 H&E로 세포 수를 추정하지 않았다. |
+| `detection_alpha` | 20 | 섹션 간 RNA 검출 효율 차이가 큰 데이터에 권장되는 현재 튜토리얼 기본값. 18개 section의 median UMI가 섹션마다 크게 달라 적합하다고 판단했다. 튜토리얼은 20과 200을 모두 시험하길 권장하나 20만 수행하였다. |
 
 ![Step B 학습 곡선 (ELBO)](docs/figures/phase3_stepB_learning_plot_history.png)
 
-## Phase3c. TAM Spatial Niche 분석
+## Phase 3c. TAM 공간 분포와 공존 분석
 cell2location이 추정한 spot별 q05 abundance로 세 TAM program의 조직 내 분포가 서로 다른지, 각 TAM program이 어떤 cell type과 같은 spot에 공존하는지 분석한다. 이를 통해 Phase 2c의 sample 단위 관찰이 spot 단위 공존으로도 나타나는지 확인한다.
-
-입력데이터: cell2location q05 abundance 매핑 결과((39299, 11566) spots × 20 cell types, 18 sections / 8 patients)
 
 **Deconvolution sanity check**
 시각화 설정을 정하기 위해 한 section(P24_T1)을 먼저 그렸을 때 TAM abundance가 예상보다 매우 낮게 보였다. cell2location 결과에는 정답이 없으므로, 모델 문제인지 실제 분포인지를 39,299 spot 전체에서 확인하였다.
@@ -344,20 +389,18 @@ cell2location이 추정한 spot별 q05 abundance로 세 TAM program의 조직 �
 - **전체 abundance**: spot당 추정 세포 수 median 15.8로, q05가 posterior 하위 5% 값임을 고려하면 prior(30) 대비 정상 범위였다.
 - **공간/reference 비율**: 비면역 세포는 1보다 크고 면역 세포는 대부분 1보다 작아, scRNA-seq 해리 과정의 면역세포 과대표집(Denisenko et al., 2020)과 일치하는 정상 패턴이었다.
 - **ISG15 오귀속 여부**: TAM 중 ISG15만 비율이 1을 넘어, 다른 세포의 IFN 신호가 잘못 귀속됐는지 확인하였다. ISG15 상위 spot에는 macrophage marker가 3–6배 높았고 Malignant와는 음의 상관(ρ = −0.34)이어서 오귀속은 기각되었다.
-- **TAM 간 높은 공간 상관**: TAM 3종의 spot 간 상관이 모두 높았다(ρ = 0.77–0.81). macrophage가 많은 spot에 셋이 함께 많아서일 수도, signature가 너무 비슷해 모델이 구분하지 못해서일 수도 있다. 공통 발현 유전자의 영향을 제거(centering)한 signature 유사도는 TAM끼리 0.78–0.82였고, 가장 덜 비슷한 ISG15–SPP1 쌍의 공간 상관이 오히려 가장 높았다. 따라서 모델 혼동보다 macrophage 밀도라는 공통 요인 쪽에 무게가 실린다.
+- **TAM 간 높은 공간 상관**: TAM 3종의 spot 간 상관이 모두 높았다(ρ = 0.77–0.81). macrophage가 많은 spot에 셋이 함께 많아서일 수도, signature가 너무 비슷해 모델이 구분하지 못해서일 수도 있다. 공통 발현 유전자의 영향을 제거(centering)한 signature 유사도는 TAM끼리 0.78–0.82였고, 가장 덜 비슷한 ISG15–SPP1 쌍의 공간 상관이 오히려 가장 높았다. 따라서 모델 혼동보다 macrophage 밀도라는 공통 요인 쪽에 무게가 실린다(signature 유사도는 전체 15,022개 유전자 기준이며, 실제 mapping에 쓰인 11,566개로는 재계산하지 않았다).
 - **ISG15 TAM의 구분 정도**: reference에서 ISG15 TAM을 다른 TAM과 가르는 유전자는 1형 ISG보다 IFN-γ 연관 모듈(CXCL9/10/11, GBP1, STAT1)이었다. Visium에서 ISG15 몫은 이 모듈 발현과 약한 양의 상관을 보였다(ρ ≈ 0.28, macrophage 밀도 컷에 강건). 같은 발현을 입력으로 한 추정값과의 비교라 독립 검증은 아니며, 이 조건에서도 상관이 약하다는 것은 모델의 ISG15 구분력이 제한적임을 뜻한다.
 
 모델은 정상적으로 작동했으며, 낮아 보인 주원인은 섹션별 최댓값으로 정해진 색 스케일이었다. 이후 vmax를 전체 spot 기준 99.2 percentile로 고정하였다(cell2location 튜토리얼 기준).
 
 **해석 규칙**
 - ISG15 TAM은 다른 TAM과 부분적으로만 구분되므로 순수한 subtype 위치로 서술하지 않는다.
-- TAM 간 공간 관계는 macrophage 밀도의 영향을 받으므로, macrophage 총량을 통제한 부분상관으로 본다(섹션 4).
+- TAM 간 공간 관계는 macrophage 밀도의 영향을 받으므로, macrophage 총량을 통제한 부분상관으로 본다(아래 정량 분석).
 
 **한계 및 후속 처리**
 - C1QC:ISG15 비율이 reference(약 10:1)와 달리 공간에서는 약 1:1로 나타났다. 해리 편향만으로는 설명되지 않으며, 원인은 확정하지 못했다.
-- spot당 추정 세포 수가 물리적으로 불가능한 수준(최대 422)인 spot이 일부 section에 몰려 있었다. 이 spot들을 제외해도 핵심 결론은 유지되었다(Appendix A2).
-
-> signature 유사도는 전체 유전자(15,022개) 기준이며, cell2location이 실제로 사용한 공통 유전자(11,566개)로는 재계산하지 않았다.
+- spot당 추정 세포 수가 물리적으로 불가능한 수준(최대 422)인 spot이 일부 section에 몰려 있었다. 이 spot들을 제외해도 핵심 결론은 유지되었다(노트북 Appendix A2).
 
 **TAM 공간 분포와 조직 맥락**
 18개 section에서 TAM 3종과 주요 세포(Malignant, Fibroblast, Endothelial, T·B cell)의 분포를 지도로 그려 가설을 세우고(정성), 각 가설을 section 내 부분 Spearman 상관 → 환자별 중앙값으로 8명 전체에서 판정하였다(정량). 부분상관은 spot의 세포 밀도 공통 요인을 통제하기 위해 사용하였다(TAM 간: macrophage marker 발현, TAM–조직: log UMI).
@@ -378,256 +421,268 @@ cell2location이 추정한 spot별 q05 abundance로 세 TAM program의 조직 �
 
 **Phase 2c와의 연결**: Phase 2c의 sample 단위 연관(ISG15 TAM × T, r = 0.835)이 spot 단위에서도 나타났다. ISG15 TAM을 다른 TAM과 가르는 IFN-γ 모듈(CXCL9/10)이 T cell 모집 chemokine이라는 점과도 같은 방향이다.
 
-**견고성**: 물리적으로 불가능한 세포 수가 추정된 spot을 제외해도 핵심 결론은 유지되었고(Appendix A2), ISG15 비중이 높은 spot이 저품질 spot에 몰려 있지 않았다(A1). 18개 section 지도 전체와 상세 과정은 `phase3_project/03_niche_analysis.ipynb` 참고.
+**견고성**: 물리적으로 불가능한 세포 수가 추정된 spot을 제외해도 핵심 결론은 유지되었고(Appendix A2), ISG15 비중이 높은 spot이 저품질 spot에 몰려 있지 않았다(A1). 18개 section 지도 전체(`results/figures/`)와 상세 과정은 `phase3_project/03_niche_analysis.ipynb` 참고.
 
 > **한계**
 > - spot(55 µm) 안의 공존이며, 이웃 spot 간 근접·세포 간 상호작용·인과는 알 수 없다.
 > - 지도 판정은 육안 기반이며, 정량 판정의 독립 단위는 환자 8명이다.
-> - 반복적으로 나타나는 cell type 조합(niche)을 NMF 등으로 분해하는 분석은 향후 과제로 남겼다.
 
 ---
 
-# Methodology
+# Phase 4. TAM 내부 C1q 프로그램과 IFN 프로그램의 관계
 
-```
-## Methodology
+Phase 2에서 ISG15 TAM 세포의 약 80%는 저자 라벨상 C1QC 계열(tMac3/tMac8)이었고, Phase 3에서 ISG15 TAM은 공간에서 다른 TAM과 부분적으로만 구분되었다. ISG15 TAM이 독립 집단이 아니라 C1QC 계열 TAM이 IFN 신호를 받은 상태일 가능성이 있다.
+Phase 4에서는 그 첫 단계로, **TAM 한 세포 안에서 C1q 프로그램과 IFN 반응 프로그램이 함께 켜지는지, 서로 배타적인지**를 subtype별로 본다.
 
-Phase 1 — 전처리 & Cell-type annotation
-  GSE127465 → QC/Norm/HVG/PCA/Harmony/UMAP/Leiden
-  → Broad annotation (Fig 1E marker) → MoMøDC 후보 추출
-  → Fig 5B score로 재정제 → Mac_like 확정
+**가설 (결과 확인 전 작성)**
+- **H1**: C1q ~ IFN-I은 음의 상관. C1q가 1형 IFN 생산을 억제한다는 보고(Lood et al., 2009; Son et al., 2015)에 근거하나, 근거는 pDC의 IFN 생산이고 본 분석은 TAM의 IFN 반응이라 간접 예측이다.
+- **H2 (탐색)**: C1q ~ IFN-II는 방향을 예측하지 않는다. 상반된 보고가 공존한다(Eddens et al., 2024; Ling et al., 2018).
 
-     ▼
+## Phase 4a. Gene set 정의와 점수화
+- **검출 규칙**: 대조 유전자로 이 데이터의 배경(TAM 내 CD3E/D 최대 0.8%)과 확실한 발현의 최소 수준(T cell의 CD3E 12.6%)을 먼저 확인하고, 대상 유전자를 보기 전에 기준을 정하였다. 작은 ISG15 TAM의 프로그램이 희석되지 않도록 subtype별로 적용하였다.
+- **C1q 세트**: C1QA/B/C. C2는 검출 기준은 통과했으나 사람 단핵구에서 IFN 유도 유전자이므로(Strunk et al., 1985; Lappin et al., 1990) 제외하였다. 포함하면 C1q ~ IFN 상관이 기계적으로 생길 수 있어 민감도 분석에서만 사용한다.
+- **IFN 세트**: MSigDB Hallmark IFN-α(65개), IFN-γ(140개)를 그대로 사용하였다(Liberzon et al., 2015; v2026.2.Hs). 두 세트의 차집합으로 1형/2형을 나누면 대표 1형 ISG(IFIT1 등)가 2형 전용으로 분류되는 등 생물학과 맞지 않아, 대신 부분상관으로 한쪽 영향을 통제한다.
+- **점수**: `score_genes`(Tirosh et al., 2016; `random_state = 42`). Phase 2 TAM 중 tumor, p2 제외 → 6명 / 3,612 cells.
+- **사전 확인과 그에 따른 결정**
+  - depth: IFN-γ 점수는 세포당 UMI와 ρ = 0.30–0.48로 함께 움직였고(저발현 유전자의 dropout), C1q는 |ρ| < 0.1이었다 → 모든 상관에서 depth를 통제한다.
+  - IFN-α ~ IFN-γ 분리 가능성(사전 기준 |ρ| > 0.7이면 분리 불가): C1QC 0.62 → H1·H2 따로 검정 / SPP1 0.74, ISG15 0.78 → IFN 한 축으로 합침. 총 4개 검정.
+  - 환자 × subtype 최소 세포 수 24개(p3 ISG15) → 세포 수 컷 대신 신뢰구간 표시와 세포 수 가중 분석으로 처리.
 
-Phase 2a — TAM subtype 정의 & 검증 (GSE127465)
-  Mac_like 재클러스터링 → gene-set score로 초기 annotation
-  → DEG-A (vs-rest, S3 signature 검증) → 최종 annotation
-  → DEG-B (canonical state pairwise 직접 비교)
-  → sample별 / 전체 TME 조성 분석
+상세 과정은 `phase4_complement_ifn/01_gene_set_definition.ipynb`, `02_program_scoring.ipynb` 참고.
 
-     ▼
+## Phase 4b. Subtype 내 C1q ~ IFN 상관
+subtype × 환자마다 Spearman 부분상관(depth 통제, C1QC는 다른 IFN 축도 통제)을 구하고, 환자별 ρ 6개로 Wilcoxon 부호순위 검정 → 4개 검정 BH 보정하였다.
 
-Phase 2b — Pan-cancer 재현 (GSE154763, 8개 암종)
-  외부 annotation 매핑 → 암종별 조성 비교
-  → marker score 교차검증 (exploratory)
+| 분석 | subtype | 환자 중앙값 ρ | 양의 방향 환자 | BH 유의 |
+|---|---|---|---|---|
+| H1 (C1q ~ IFN-α \| IFN-γ) | C1QC | +0.11 | 4/6 | ✗ |
+| H2 (C1q ~ IFN-γ \| IFN-α) | C1QC | 0.00 | 3/6 | ✗ |
+| C1q ~ IFN | SPP1 | +0.14 | 4/6 | ✗ |
+| C1q ~ IFN | ISG15 | −0.06 | 2/6 | ✗ |
 
-     ▼
+- 4개 검정 모두 유의하지 않았다. **H1은 지지되지 않았고**, 방향도 예측(음)과 반대였다.
+- H1은 세포 수가 많은 환자끼리 신뢰구간이 0을 넘지 않는 **반대 방향**을 보였다(p3 음, p1·p7 양). 불확실해서가 아니라 환자마다 방향이 다르다.
+- ISG15만 음의 방향이었으나 세 subtype의 신뢰구간이 모두 겹쳐, ISG15가 다르다고 말할 수 없다.
+- **민감도**(Fisher z 메타분석(DerSimonian & Laird, 1986), C1q + C2, calling marker 제거, subtype별 검출 규칙, UCell(Andreatta & Carmona, 2021), 차집합 세트, 세트 크기 맞춤 1,000회): 결론이 유지되었다. 예외로 SPP1은 세포 수를 가중한 Fisher z(랜덤효과)에서만 양의 상관이 유의하였다(+0.13, 95% CI 0.06–0.20).
 
-Phase 2c — Sample-level immune ecosystem (GSE127465)
-  TAM subtype × broad immune 조성 상관
-  → Spearman → permutation(10k) → BH-FDR
+![C1q ~ IFN 환자별 forest plot (subtype별, IFN 한 축)](docs/figures/phase4_subtype_1axis.png)
+![C1QC TAM H1 / H2 forest plot](docs/figures/phase4_subtype_c1qc_h1h2.png)
 
-     ▼
+**결론**: 이 데이터(환자 6명, inDrop)로는 TAM 내부에서 C1q 프로그램과 IFN 프로그램 사이의 일관된 관계가 확인되지 않았다. SPP1 TAM의 약한 양의 관계는 검출력이 더 높은 분석에서만 나타나 후속 확인이 필요하다. 상세 과정은 `phase4_complement_ifn/03_within_subtype_correlation.ipynb` 참고.
 
-Phase 3 — Spatial niche 분석 (De Zuani NSCLC Visium)  [예정]
-  Visium QC → scRNA reference 기반 cell2location deconvolution
-  → C1QC/SPP1 TAM의 spatial distribution 추정
-  → 주변 조성·neighborhood 비교 → niche 해석
-```
+> **한계**
+> - **검출력**: 환자 6명 Wilcoxon의 최소 p는 0.031이며, 4개 검정 BH에서 하나가 유의하려면 최소 3개 검정이 동시에 6명 전원 같은 방향이어야 한다(1개만 그러면 보정 p = 0.125). 따라서 유의한 결과가 없다는 것은 효과가 없다는 뜻이 아니라, 이 설계로 검출하기 어려웠다는 뜻으로 함께 해석해야 한다.
+> - C1q 세트가 3개 유전자라 노이즈가 크고, C1QC·ISG15 TAM에서는 C1q가 대부분 높아 범위가 좁다.
+> - IFN-α 세트 65개 중 53개가 IFN-γ와 공통이라, 부분상관으로도 두 축의 고유 부분은 크지 않다.
+> - 세포 안의 공활성/배타성은 조절 관계나 인과를 뜻하지 않는다.
+
+---
+
+# Limitations
+- **독립 단위의 수**: 분석의 독립 단위는 환자다. scRNA-seq은 tumor 환자 7명(상관 분석·Phase 4는 6명), Visium은 8명으로, sample·section·spot·세포 수가 많아도 일반화는 환자 수에 제한된다. leave-one-patient-out으로 단일 환자 의존성은 확인했으나 이 한계 자체를 해결하지는 못한다.
+- **비율 데이터(compositional)**: 세포 비율은 합이 1이므로 한 세포가 늘면 다른 세포가 자동으로 줄어든다. 비율 간 상관(Phase 2c)과 공간 비율 비교(Phase 3)는 이 구조적 의존성의 영향을 받는다(Aitchison, 1986).
+- **세포 단위 통계**: DEG의 p값은 세포를 독립 관측으로 취급하므로 환자 간 재현성을 뜻하지 않는다(Squair et al., 2021).
+- **deconvolution에는 정답이 없다**: cell2location 결과는 추정치이며, 정확도 대신 생물학적 일관성과 sanity check로 평가하였다. ISG15 TAM은 공간에서 다른 TAM과 부분적으로만 구분된다.
+- **공존 ≠ 상호작용**: spot(55 µm) 안의 공존이나 세포 안의 프로그램 상관은 세포 간 접촉, 조절 관계, 인과를 뜻하지 않는다.
+- **사후 분석**: ISG15–SPP1 log-ratio 등 일부 분석은 결과 확인 후 설계되었으므로 탐색적으로 해석한다.
+- **향후 과제**: NMF 기반 niche 분해, 모듈 유전자를 제외한 cell2location 재학습(ISG15 TAM 독립 검증), 독립 코호트에서의 재현.
+
 ---
 
 # Data
-이 프로젝트는 GEO 공개 데이터를 사용합니다.
 
 | 소스 | 데이터셋 | 내용 | Phase |
 |------|----------|------|-------|
-| GEO (NCBI) | GSE127465 | 폐암 tumor-infiltrating immune cells scRNA-seq | Phase 1~2a, 2c |
-| GEO (NCBI) | GSE154763 | 8개 암종 골수계 세포 pan-cancer atlas (Set 1) | Phase 2b |
-| GEO (NCBI) | GSE131907 | 폐선암 LUAD (~208k cells) | Phase 2b (optional) |
-| GEO (NCBI) | GSE122960 | 정상 폐 (Healthy lung) | Phase 2b (optional) |
-| ArrayExpress (EBI) | E-MTAB-13530 | NSCLC Visium (De Zuani 2024); 40 sections 중 **tumor 20 sections 사용** | Phase 3 |
-| ArrayExpress (EBI) | E-MTAB-13526 | NSCLC scRNA-seq (De Zuani et al. 2024, spatial과 matched) | Phase 3 (optional) |
+| GEO (NCBI) | GSE127465 | 폐암 tumor/blood scRNA-seq (Zilionis 2019, inDrop) | Phase 1, 2a, 2c, 3a-1, 4 |
+| GEO (NCBI) | GSE154763 | 8개 암종 myeloid pan-cancer atlas (Cheng 2021) | Phase 2b |
+| ArrayExpress (EBI) | E-MTAB-13530 | NSCLC Visium (De Zuani 2024); 40 sections 중 tumor 20 sections 사용 → QC 후 18 | Phase 3 |
+| MSigDB | Hallmark gene sets (v2026.2.Hs) | IFN-α / IFN-γ response 세트 | Phase 4 |
 
 ## GSE127465 다운로드 방법
 1. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE127465 접속
-2. 아래 파일 다운로드:
-   - GSE127465_RAW.tar
-3. 압축 풀고 dataset/raw 폴더에 위치
+2. `GSE127465_RAW.tar` 다운로드
+3. 압축을 풀어 `dataset/raw/GSE127465_RAW/`에 위치
 
 ## GSE154763 다운로드 방법
 1. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE154763 접속
-2. 아래 파일 다운로드:
-   - ESCA, KIDNEY, LYM, MYE, OV-FTC, PAAD, THCA, UCEC
-   - 각각 metadata + normalized_expression 쌍
-3. 압축 풀고 dataset/phase2b 폴더에 위치
+2. ESCA, KIDNEY, LYM, MYE, OV-FTC, PAAD, THCA, UCEC 각각의 metadata + normalized_expression 쌍 다운로드
+3. `dataset/phase2b/`에 위치
 
 ## E-MTAB-13530 다운로드 방법
-1. https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-13530 접속
-   (GEO 아님 — EBI ArrayExpress/BioStudies)
-2. 아래 파일 다운로드:
-   - 각 섹션별 Space Ranger output
-     (filtered feature-barcode matrix + spatial/ 좌표·scalefactors·H&E image)
-   - ※ raw FASTQ는 받지 않음 (Space Ranger 재실행용, 불필요)
-3. 압축 풀고 dataset/phase3 폴더에 위치
+1. https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-13530 접속 (GEO 아님 — EBI ArrayExpress/BioStudies)
+2. 섹션별 Space Ranger output(`filtered_feature_bc_matrix.h5` + `spatial.tar`) 다운로드. raw FASTQ는 불필요
+3. `dataset/phase3/raw/<section_id>/`에 위치
 
-## E-MTAB-13526 다운로드 방법 (optional, cross-check용)
-1. https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-13526 접속
-2. 아래 파일 다운로드:
-   - scRNA-seq count matrix (De Zuani et al. 2024, spatial과 matched)
-3. 압축 풀고 dataset/phase3_scrna 폴더에 위치
-
----
+## MSigDB Hallmark 다운로드 방법
+1. https://www.gsea-msigdb.org/gsea/msigdb/human/collections.jsp 접속
+2. H: hallmark gene sets (`h.all.v2026.2.Hs.symbols.gmt`) 다운로드
+3. `dataset/phase4/`에 위치
 
 ## Processed Data
 
-중간/최종 처리 결과물(h5ad)은 용량 문제로 GitHub에 포함되지 않는다.
-핵심 파일은 Google Drive에서 다운로드 가능하다. (링크: 추후 추가)
+중간/최종 처리 결과물(h5ad)은 용량 문제로 GitHub에 포함되지 않는다. (Google Drive 링크: 추후 추가)
 
 | 파일 | 내용 | Phase |
 |------|------|-------|
-| `GSE127465_tumor_reference.h5ad` | cell2location reference (28,560 cells / 17 types) | Phase 3-01 |
-| `E-MTAB-13530_tumor_merged.h5ad` | Visium tumor sections 병합 (43,309 spots) | Phase 3a |
-| `E-MTAB-13530_mapped.h5ad` | cell2location q05 abundance 매핑 결과 | Phase 3-02 |
+| `GSE127465_mac_phase2a_deg.h5ad` | Phase 2 최종 TAM annotation (`tam_subtype_final`) — Phase 3·4 입력 | Phase 2a |
+| `phase3_reference_GSE127465.h5ad` | cell2location reference (40,954 cells / 20 types) | Phase 3a-1 |
+| `E-MTAB-13530_tumor_final_merged.h5ad` | Visium tumor 18 sections 병합 (39,299 spots) | Phase 3a-2 |
+| `E-MTAB-13530_mapped_fin.h5ad` | cell2location q05 abundance 매핑 결과 | Phase 3b |
 
 나머지 중간 산출물은 노트북을 순서대로 실행하면 재현 가능하다.
 
 ---
 
-# Pipeline Design
+# How to Reproduce
 
-Phase 3에서는 분석 파이프라인을 `src/` 모듈로 분리하여 데이터셋 교체 시 파라미터 설정만으로 재실행 가능하도록 설계했다.
-현재는 `utils/` 패키지로 경로 관리 및 validation helper를 모듈화하였다.
-
----
-
-# Tech Stack
-
-- Python - Scanpy, Harmony, pandas, matplotlib, seaborn, upsetplot
-- Spatial analysis - Squidpy, cell2location
-- Jupyter Notebook, google Colab
+| 순서 | 노트북 | 환경 |
+|---|---|---|
+| 1 | `phase1_scrna/01_geo_pipeline.ipynb` → `02_macrophage_input_construction.ipynb` | spatial |
+| 2 | `phase2_analysis/01_tam_subset.ipynb` → `02_DEG_analysis.ipynb` → `03_TME_composition.ipynb` → `04_pancancer_TAM_validation.ipynb` → `05_immune_ecosystem.ipynb` | spatial |
+| 3 | `phase3_project/00_reference_construction.ipynb` → `01_preprocessing.ipynb` | spatial |
+| 4 | `phase3_project/02_cell2location_deconvolution.ipynb` (유전자 필터 확인) | cell2loc |
+| 5 | `Step A - reference_ML (Regression Model).ipynb` → `Step B - cell2location_spatial_mapping (Cell2location Model).ipynb` | Google Colab (GPU) |
+| 6 | `phase3_project/03_niche_analysis.ipynb` (`03b_overlay_cell2location.ipynb`는 cell2loc 환경에서 겹침 지도 생성) | spatial |
+| 7 | `phase4_complement_ifn/01_gene_set_definition.ipynb` → `02_program_scoring.ipynb` → `03_within_subtype_correlation.ipynb` | spatial |
 
 ---
 
 # Environment
 
-## 기본 분석 환경 (Phase 1~3)
+## 기본 분석 환경 (Phase 1–4)
 ```bash
 conda env create -f environment.yml
 conda activate spatial
 ```
 
-## cell2location 전용 환경 (Phase 3의 02_cell2location_deconvolution.ipynb)
-```bash
-conda env create -f environment_cell2loc.yml
-conda activate cell2loc
-pip install torch --index-url https://download.pytorch.org/whl/cu121
-pip install cell2location[tutorials]
-python -m ipykernel install --user --name cell2loc --display-name "Python (cell2loc)"
-```
+## cell2location 환경 (Phase 3b)
+scvi-tools/torch가 scanpy·numpy 버전을 강하게 제약하므로 기본 환경과 분리하였다.
+
+- **로컬** (`02_cell2location_deconvolution.ipynb`, `03b_overlay_cell2location.ipynb`)
+  ```bash
+  conda env create -f environment_cell2loc.yml
+  conda activate cell2loc
+  pip install torch --index-url https://download.pytorch.org/whl/cu121
+  pip install cell2location==0.1.5 pyro-ppl==1.9.1
+  python -m ipykernel install --user --name cell2loc --display-name "Python (cell2loc)"
+  ```
+- **학습** (Step A·B): 로컬 GPU(RTX 4060 8GB VRAM) 한계로 Google Colab에서 실행하였다. `pip install cell2location==0.1.5 pyro-ppl==1.9.1` (scvi-tools 1.5.1이 함께 설치됨).
 
 패키지 상세 내역: [docs/environment.md](docs/environment.md)
 
-scvi-tools/torch가 scanpy·numpy 버전을 강하게 제약하므로 기본 환경과 분리하였다.  
-torch CUDA 버전 및 cell2location 설치 방법은 `environment_cell2loc.yml` 상단 주석 참조.  
-Phase 3 Step B (spatial mapping)는 로컬 RTX 4060 8GB VRAM 한계로 Google Colab Pro (A100)에서 실행하였다.
-
-본 분석은 Windows 환경에서 재현성을 확인하였다.  
-PCA, UMAP, Leiden 단계에는 `random_state=42`를 지정했으나, OS 및 패키지 버전 차이에 따라 결과가 일부 달라질 수 있다.  
-동일 환경 내 재실행 시 결과가 일관적으로 재현되는지를 기준으로 삼았다. 
+## 재현성
+- PCA, UMAP, Leiden, `score_genes`, permutation, cell2location 학습에 `random_state` / `seed = 42`를 지정하였다.
+- Windows 환경에서 재현성을 확인하였으며, OS 및 패키지 버전 차이에 따라 결과가 일부 달라질 수 있다. 동일 환경 내 재실행 시 결과가 일관적으로 재현되는지를 기준으로 삼았다.
+- Colab 환경은 시간에 따라 기본 패키지 버전이 바뀔 수 있으므로, 위에 기록한 cell2location·pyro-ppl·scvi-tools 버전을 기준으로 한다.
 
 ---
 
-## Branch Strategy
+# Tech Stack
 
-| 브랜치 | 역할 |
-|--------|------|
-| main   | 최종 결과 |
-| dev    | 개발 브랜치 |
-| feature/* | 기능/실험 단위 |
-
----
-
-## Commit Convention
-
-| 타입 | 설명 |
-|------|------|
-| feat | 기능 추가 |
-| analysis | 데이터 분석 |
-| fix | 버그 수정 |
-| refactor | 코드 개선 |
-| wip | 실험 중 |
+- **scRNA-seq**: Scanpy, AnnData, harmonypy, Scrublet(Scanpy 내장), leidenalg
+- **Spatial**: cell2location (scvi-tools, Pyro), Squidpy
+- **통계·점수화**: SciPy, statsmodels, scikit-learn(kNN label transfer), pyUCell
+- **시각화**: matplotlib, seaborn, upsetplot
+- **실행 환경**: Jupyter Notebook, Google Colab (GPU)
 
 ---
+
 # Project Structure
 
 ```
 scRNA-seq-Cancer-Immunology-Analysis/
 ├── README.md
-├── environment.yml
-├── .gitignore
+├── environment.yml                         ← 기본 분석 환경 (spatial)
+├── environment_cell2loc.yml                ← cell2location 환경
 ├── docs/
-│   ├── bioinformatics_concepts.md              ← 용어정리
 │   ├── environment.md
-│   ├── figures/                                ← README에 사용되는 최신 figure
-│   │   └── bak/                                ← 이전 버전 figure (참고용 보관)
-│   ├── raw_notion/                             ← Notion 원본 노트 백업 (phase0~3)
-│   ├── refer/                                  ← 참조 논문 supplementary 자료 (Table S2, Figure 5B marker 등)
-│   └── results/                                ← DEG signature overlap 등 분석 결과 csv
-├── dataset/
-│   └── raw/
-│       └── GSE127465_RAW/                      ← GSE127465 raw tsv 파일들
+│   ├── figures/                            ← README에 사용되는 figure
+│   │   └── bak/                            ← 이전 버전 figure
+│   ├── refer/                              ← 참조 논문 supplementary (Table S3, Figure 5B marker 등)
+│   └── results/                            ← signature overlap(hypergeometric) 등 결과 csv
+├── dataset/                                ← GitHub 미포함 (raw, phase1–4 중간 산출물)
+├── models/                                 ← 학습된 cell2location 모델 (GitHub 미포함)
+├── results/
+│   └── figures/                            ← Phase 3 section별 지도 (3_5 TAM, 3_6 조직 맥락, 3_7 겹침)
+├── utils/
+│   ├── paths.py                            ← 경로 관리
+│   ├── params.py                           ← 공통 파라미터 (random_state 등)
+│   ├── common.py                           ← 표 강조 등 공통 helper
+│   ├── report.py                           ← AnnData 상태 출력
+│   └── sample_proportion_cal.py            ← sample별 조성 계산
 ├── phase0_basics/
-│   ├── data/
-│   │   └── pbmc3k_raw.h5ad
-│   └── 01_pbmc_tutorial.ipynb                  ← Scanpy 기초 파이프라인 실습
+│   └── 01_pbmc_tutorial.ipynb              ← Scanpy 기초 실습
 ├── phase1_scrna/
-│   ├── 01_geo_pipeline.ipynb                   ← QC~Leiden + broad cell-type annotation
-│   ├── 02_macrophage_input_construction.ipynb  ← Figure 5B 기반 MoMøDC 재정제 → Mac_like 추출
-│   └── 03_troubleshooting_log.ipynb
+│   ├── 01_geo_pipeline.ipynb               ← QC~Leiden + broad cell-type annotation
+│   ├── 02_macrophage_input_construction.ipynb  ← Figure 5B 기반 Mo/Mø/DC 재정제 → Mac_like
+│   ├── 03_qc_threshold_validation.ipynb    ← QC 임계값 검증
+│   ├── 03_troubleshooting_log.ipynb
+│   └── 04_troubleshooting_log.ipynb
 ├── phase2_analysis/
-│   ├── 01_tam_subset.ipynb                     ← Mac_like 재클러스터링 + TAM subtype 초기 annotation (2a-1)
-│   ├── 02_DEG_analysis.ipynb                   ← DEG-A/B 검증 + 최종 annotation (2a-2)
-│   ├── 03_TME_composition.ipynb                ← 샘플별 / 전체 TME 구성 분석 (2a-3)
-│   ├── 04_pancancer_TAM_validation.ipynb       ← pan-cancer annotation + marker score 검증 (2b)
-│   ├── 05_immune_ecosystem.ipynb               ← sample-level immune ecosystem 상관 분석 (2c)
+│   ├── 01_tam_subset.ipynb                 ← Mac_like 재클러스터링 + 초기 annotation (2a-1)
+│   ├── 02_DEG_analysis.ipynb               ← DEG-A/B, hypergeometric, 저자 라벨 대조 (2a-2)
+│   ├── 03_TME_composition.ipynb            ← sample별 TAM / TME 조성 (2a-3)
+│   ├── 04_pancancer_TAM_validation.ipynb   ← pan-cancer 분포 + 폐암 signature 재현 (2b)
+│   ├── 05_immune_ecosystem.ipynb           ← immune ecosystem 상관, LOPO, log-ratio (2c)
 │   └── 06_troubleshooting_log.ipynb
-├── utils/                                      ← 경로 관리 및 공통 helper 모듈
-│   ├── paths.py
-│   ├── report.py
-│   └── sample_proportion_cal.py
-└── phase3_project/                             ← 예정 (아래는 현재 skeleton 파일, Phase 3 착수 시 세부 노트북명으로 재구성 예정)
-    ├── 01_preprocessing.ipynb
-    ├── 02_clustering_annotation.ipynb
-    ├── 03_TME_analysis.ipynb
-    ├── 04_DEG_visualization.ipynb
-    ├── src/
-    │   ├── preprocess.py
-    │   ├── clustering.py
-    │   ├── annotation.py
-    │   └── visualization.py
-    └── results/
-        └── figures/
+├── phase3_project/
+│   ├── 00_reference_construction.ipynb     ← tumor-only reference 구축 (3a-1)
+│   ├── 01_preprocessing.ipynb              ← Visium QC·병합 (3a-2)
+│   ├── 02_cell2location_deconvolution.ipynb    ← 유전자 필터 + 학습 요약 (3b)
+│   ├── Step A - reference_ML (Regression Model).ipynb          ← Colab: signature 학습
+│   ├── Step B - cell2location_spatial_mapping (Cell2location Model).ipynb  ← Colab: spatial mapping
+│   ├── 03_niche_analysis.ipynb             ← sanity check, 공간 분포·공존 분석 (3c)
+│   ├── 03b_overlay_cell2location.ipynb     ← 겹침 지도 생성 (cell2loc 환경)
+│   ├── 04_troubleshooting_log.ipynb
+│   └── src/
+│       ├── preprocess.py                   ← Visium 로드·QC·병합
+│       └── scRNA_prepro.py                 ← reference scRNA-seq 전처리
+└── phase4_complement_ifn/
+    ├── 01_gene_set_definition.ipynb        ← C1q / IFN gene set 정의 (4a)
+    ├── 02_program_scoring.ipynb            ← 점수화, depth·분리 가능성 확인 (4a)
+    └── 03_within_subtype_correlation.ipynb ← subtype 내 C1q ~ IFN 상관, 민감도 (4b)
 ```
+
 ---
+
 # References
 
-## Primary literature
+## Data & anchor studies
+- Zilionis R, Engblom C, Pfirschke C, et al. Single-cell transcriptomics of human and mouse lung cancers reveals conserved myeloid populations across individuals and species. *Immunity*. 2019;50(5):1317–1334. (GSE127465)
+  - Phase 1 broad annotation: Figure 1E lineage marker / Mo/Mø/DC 재정제: Figure 5B reference state score
+  - Phase 2a 저자 라벨 대조, Phase 3 비면역 라벨 복원: 저자 cell metadata
+- Nguyen TDT, Lee AJ, Park HJ, et al. Pan-cancer single-cell RNA sequencing analysis refines multi-origin monocyte and macrophage lineages. *Cancer Immunol Res*. 2026;14:350–366.
+  - Supplementary Table S3: C1QC / SPP1 / ISG15 TAM marker set (Phase 2a), C1QC 상주 계열·FN1⁺/INHBA⁺ 보완 해석 (Phase 2b)
+- Cheng S, Li Z, Gao R, et al. A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells. *Cell*. 2021;184(3):792–809. (GSE154763)
+- De Zuani M, et al. Single-cell and spatial transcriptomics analysis of non-small cell lung cancer. *Nat Commun*. 2024. (E-MTAB-13530)
+  - Visium spot QC(total UMI > 800), cell2location 파이프라인 참조
 
-**Phase 1 — reference scRNA-seq (GSE127465)**
-Zilionis R, Engblom C, Pfirschke C, et al. *Single-cell transcriptomics of human and mouse lung cancers reveals conserved myeloid populations across individuals and species.* Immunity. 2019;50(5):1317–1334.
-- Phase 1 broad annotation: Figure 1E lineage marker (CD19/CD3E/NCR1/CSF1R/CSF3R/LILRA4)
-- Phase 1 MoMøDC 재정제: Figure 5B reference state score (hMac1–9, hMonoDC, hMono1–3)
-- Phase 3 비면역 라벨 복원: 저자 cell metadata의 Major cell type (docs/refer/ 내 supplementary 자료 참조)
+## TAM biology
+- Zhang L, Li Z, Skrzypczynska KM, et al. Single-cell analyses inform mechanisms of myeloid-targeted therapies in colon cancer. *Cell*. 2020;181(2):442–459.
+- Bill R, Wirapati P, Messemaker M, et al. CXCL9:SPP1 macrophage polarity identifies a network of cellular programs that control human cancers. *Science*. 2023;381(6657):515–524.
+- Travaglini KJ, Nabhan AN, Penland L, et al. A molecular cell atlas of the human lung from single-cell RNA sequencing. *Nature*. 2020;587:619–625.
 
-**Phase 2 — TAM subtype 정의 앵커**
-Nguyen TDT, Lee AJ, Park HJ, et al. *Pan-Cancer Single-Cell RNA Sequencing Analysis Refines Multi-Origin Monocyte and Macrophage Lineages.* Cancer Immunol Res. 2026;14:350–366.
-- Supplementary Table S3 (DEGs of myeloid subtypes): C1QC / SPP1 / ISG15 TAM subtype marker set
-- Phase 2b pan-cancer 검증: 앵커 논문이 Set 1으로 사용한 GSE154763(8개 암종 myeloid)을 동일하게 사용하고, [전처리 / 분석 방식]을 참조
-
-**Phase 2b — pan-cancer 데이터 출처**
-Cheng S, Li Z, Gao R, et al. *A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells.* Cell. 2021;184(3):792–809.e23. (GSE154763)
-
-**Phase 3 — spatial 원논문 (E-MTAB-13530 / E-MTAB-13526)**
-De Zuani M, et al. *Single-cell and spatial transcriptomics analysis of non-small cell lung cancer.* Nat Commun. 2024. (PMC11116453)
-- Visium spot QC (total UMI > 800), q05 abundance, cell2location deconvolution 프로토콜 참조
-- 본 프로젝트는 De Zuani의 자체 reference/명명축과 독립적으로, Nguyen(면역) + Zilionis(비면역) 기반 reference를 적용하여 동일 공간 생물학에 수렴하는지 검증
+## Complement & interferon (Phase 4)
+- Lood C, et al. 2009 / Son M, et al. 2015 — C1q의 1형 IFN 억제 (H1 근거)
+- Eddens T, et al. 2024 / Ling GS, et al. 2018 — C1q와 IFN-γ의 상반된 보고 (H2 근거)
+- Strunk RC, et al. *J Biol Chem*. 1985 (PMID 2866182) / Lappin DF, et al. *Biochem J*. 1990 / Watanabe Y, et al. *Immunology*. 1995 (PMID 7832755) — 사람 단핵구에서 C2의 IFN 유도
+- Liberzon A, Birger C, Thorvaldsdóttir H, et al. The Molecular Signatures Database (MSigDB) hallmark gene set collection. *Cell Syst*. 2015;1(6):417–425.
 
 ## Methods & tools
-- Wolf FA, et al. *SCANPY: large-scale single-cell gene expression data analysis.* Genome Biol. 2018.
-- Korsunsky I, et al. *Fast, sensitive and accurate integration of single-cell data with Harmony.* Nat Methods. 2019.
-- Kleshchevnikov V, et al. *Cell2location maps fine-grained cell types in spatial transcriptomics.* Nat Biotechnol. 2022. (Phase 3 예정)
-- Palla G, et al. *Squidpy: a scalable framework for spatial omics analysis.* Nat Methods. 2022. (Phase 3 예정)
+- Wolf FA, Angerer P, Theis FJ. SCANPY: large-scale single-cell gene expression data analysis. *Genome Biol*. 2018;19:15.
+- Korsunsky I, et al. Fast, sensitive and accurate integration of single-cell data with Harmony. *Nat Methods*. 2019;16:1289–1296.
+- Traag VA, Waltman L, van Eck NJ. From Louvain to Leiden: guaranteeing well-connected communities. *Sci Rep*. 2019;9:5233.
+- Stuart T, et al. Comprehensive integration of single-cell data. *Cell*. 2019;177(7):1888–1902. (HVG `seurat_v3`)
+- Wolock SL, Lopez R, Klein AM. Scrublet: computational identification of cell doublets in single-cell transcriptomic data. *Cell Syst*. 2019;8(4):281–291.
+- Tirosh I, et al. Dissecting the multicellular ecosystem of metastatic melanoma by single-cell RNA-seq. *Science*. 2016;352(6282):189–196. (`score_genes`)
+- Andreatta M, Carmona SJ. UCell: robust and scalable single-cell gene signature scoring. *Comput Struct Biotechnol J*. 2021;19:3796–3798.
+- Kleshchevnikov V, et al. Cell2location maps fine-grained cell types in spatial transcriptomics. *Nat Biotechnol*. 2022;40:661–671.
+- Palla G, et al. Squidpy: a scalable framework for spatial omics analysis. *Nat Methods*. 2022;19:171–178.
 
-## Supporting / Interpretive references
-- Chu X, Zhang Y, Cheng S. Heterogeneity of tumor-infiltrating myeloid cells in era of single-cell genomics. Chin J Cancer Res. 2022;34(6):543–553.
-- Cheng S, Li Z, Gao R, et al. A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells. Cell. 2021;184(3):792–809.
+## Statistics & interpretation
+- Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. *J R Stat Soc B*. 1995;57(1):289–300.
+- DerSimonian R, Laird N. Meta-analysis in clinical trials. *Control Clin Trials*. 1986;7(3):177–188.
+- Aitchison J. *The Statistical Analysis of Compositional Data*. Chapman & Hall; 1986.
+- Squair JW, et al. Confronting false discoveries in single-cell differential expression. *Nat Commun*. 2021;12:5692.
+- van den Brink SC, et al. Single-cell sequencing reveals dissociation-induced gene expression in tissue subpopulations. *Nat Methods*. 2017;14:935–936.
+- Denisenko E, et al. Systematic assessment of tissue dissociation and storage biases in single-cell and single-nucleus RNA-seq workflows. *Genome Biol*. 2020;21:130.
