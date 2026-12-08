@@ -47,43 +47,57 @@ Single-cell RNA sequencing pipeline for reproducible macrophage-associated immun
 
 ## Methodology
 
-```
-Phase 1 — 전처리 & Cell-type annotation (GSE127465)
-  QC / Normalization / HVG / PCA / Harmony / UMAP / Leiden
-  → Broad annotation (Zilionis Fig 1E marker) → Mo/Mø/DC 후보 추출
-  → Fig 5B score로 재정제 → Mac_like 확정
+### Phase 1 — 전처리 & Cell-type annotation (GSE127465)
+1. QC / Normalization / HVG / PCA / Harmony / UMAP / Leiden
+2. Broad annotation (Zilionis Fig 1E marker) → Mo/Mø/DC 후보 추출
+3. Fig 5B score로 재정제 → Mac_like 확정
 
-     ▼
+⬇️
 
-Phase 2a — TAM subtype 정의 & 검증 (GSE127465)
-  Mac_like 재클러스터링 → gene-set score로 초기 annotation
-  → DEG-A (vs-rest) + Table S3 signature overlap (hypergeometric, 분류 marker 제외 민감도)
-  → 원저자 라벨 대조 → 최종 annotation (C1QC / SPP1 / ISG15 + 비-TAM 2종)
-  → DEG-B (canonical TAM 간 pairwise 비교)
-  → sample별 TME 조성 (blood = negative control)
+### Phase 2a — TAM subtype 정의 & 검증 (GSE127465)
+1. Mac_like 재클러스터링 → gene-set score로 초기 annotation
+2. DEG-A (vs-rest) + Table S3 signature overlap (hypergeometric, 분류 marker 제외 민감도)
+3. 원저자 라벨 대조 → 최종 annotation (C1QC / SPP1 / ISG15 + 비-TAM 2종)
+4. DEG-B (canonical TAM 간 pairwise 비교)
+5. sample별 TME 조성 (blood = negative control)
 
-     ▼
+⬇️
 
-Phase 2b — Pan-cancer 재현 (GSE154763, 8개 암종)
-  tumor macrophage 추출 → 원저자 라벨 기반 암종별 분포
-  → 폐암 DEG-A signature로 점수화 → 암종 내 라벨 그룹 순위로 독립 재현 판정
+### Phase 2b — Pan-cancer 재현 (GSE154763, 8개 암종)
+1. tumor macrophage 추출 → 원저자 라벨 기반 암종별 분포
+2. 폐암 DEG-A signature로 점수화 → 암종 내 라벨 그룹 순위로 독립 재현 판정
 
-     ▼
+⬇️
 
-Phase 2c — Sample-level immune ecosystem (GSE127465, tumor 16 sample / 6명)
-  TAM subtype × 면역세포 조성
-  → Spearman → permutation (10k) → BH-FDR
-  → leave-one-patient-out → ISG15/SPP1 log-ratio (post hoc)
+### Phase 2c — Sample-level immune ecosystem (GSE127465, tumor 16 sample / 6명)
+1. TAM subtype × 면역세포 조성
+2. Spearman → permutation (10k) → BH-FDR
+3. leave-one-patient-out → ISG15/SPP1 log-ratio (post hoc)
 
-     ▼
+⬇️
 
-Phase 3 — Spatial 분석 (E-MTAB-13530 Visium, tumor 18 section / 8명)
-  reference 재구성 (tumor-only, 40,954 cells / 20 types) + Visium QC
-  → cell2location (Step A: NB regression → Step B: spatial mapping)
-  → deconvolution sanity check
-  → TAM 3종 공간 분포 지도 → 가설 (정성)
-  → 부분 Spearman (밀도 통제) → 환자 8명 판정 (정량)
-```
+### Phase 3 — Spatial 분석 (E-MTAB-13530 Visium, tumor 18 section / 8명)
+1. reference 재구성 (tumor-only, 40,954 cells / 20 types) + Visium QC
+2. cell2location (Step A: NB regression → Step B: spatial mapping)
+3. deconvolution sanity check
+4. TAM 3종 공간 분포 지도 → 가설 (정성)
+5. 부분 Spearman (밀도 통제) → 환자 8명 판정 (정량)
+
+⬇️
+
+### Phase 4a — C1q / IFN gene set 정의 & 점수화 (GSE127465, tumor 6명 / 3,612 TAM)
+1. 대조 유전자로 검출 기준(0.8% / 12.6%) 사전 설정 → subtype별 적용
+2. C1q 세트(C1QA/B/C, IFN 유도 유전자 C2 제외) + Hallmark IFN-α / IFN-γ 세트
+3. `score_genes` 점수화 (민감도: IFN 축만 UCell)
+4. depth(total_counts) 의존성 확인 → 이후 모든 상관에서 통제
+5. IFN-α ~ IFN-γ 분리 가능성 판정 (|ρ| > 0.7) → C1QC는 분리, SPP1·ISG15는 IFN 한 축
+
+⬇️
+
+### Phase 4b — TAM subtype 내 C1q ~ IFN 상관
+1. subtype × 환자별 Spearman 부분상관 (depth 통제)
+2. 환자별 ρ → Wilcoxon 부호순위 → 4개 검정 BH
+3. 민감도: Fisher z 메타분석, C1q + C2, calling marker 제거, subtype별 규칙, UCell, 차집합 세트, 세트 크기 맞춤 (1,000회)
 
 ---
 
