@@ -27,6 +27,9 @@ dataset/
 *.h5ad
 *.xlsx
 
+# Files
+bak/
+
 # Models
 *.pt
 *.pth

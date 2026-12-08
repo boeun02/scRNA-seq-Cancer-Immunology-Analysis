@@ -24,7 +24,7 @@ scRNA-seq and spatial transcriptomics analysis of tumor-associated macrophage (T
 
 > **Phase 3** — 세 TAM program은 종양 조직 안에서 서로 다른 위치에 있으며, 어떤 세포와 같은 공간에 공존하는가? Phase 2c의 sample 단위 연관은 spot 단위 공존으로도 나타나는가?
 
-> **Phase 4** — TAM 한 세포 안에서 C1q 프로그램과 IFN 반응 프로그램은 함께 켜지는가, 서로 배타적인가?
+> **Phase 4** — 같은 TAM 세포 안에서 C1q 프로그램과 IFN 프로그램은 함께 켜지는가, 서로 배타적인가? 이 관계는 TAM subtype마다 다른가?
 
 ---
 
@@ -429,52 +429,124 @@ cell2location이 추정한 spot별 q05 abundance로 세 TAM program의 조직 �
 
 ---
 
-# Phase 4. TAM 내부 C1q 프로그램과 IFN 프로그램의 관계
+# Phase 4. Complement and IFN
 
-Phase 2에서 ISG15 TAM 세포의 약 80%는 저자 라벨상 C1QC 계열(tMac3/tMac8)이었고, Phase 3에서 ISG15 TAM은 공간에서 다른 TAM과 부분적으로만 구분되었다. ISG15 TAM이 독립 집단이 아니라 C1QC 계열 TAM이 IFN 신호를 받은 상태일 가능성이 있다.
-Phase 4에서는 그 첫 단계로, **TAM 한 세포 안에서 C1q 프로그램과 IFN 반응 프로그램이 함께 켜지는지, 서로 배타적인지**를 subtype별로 본다.
+C1q는 죽은 세포를 염증 없이 치우는 항상성 분자이고 IFN은 면역을 켜는 신호이다. 그런데 TAM에서는 C1q 프로그램(C1QC TAM)과 IFN 프로그램(ISG15 TAM)이 모두 종양 편에 서는 것으로 보고된다. 면역을 정리하거나 켜는 분자가 왜 TAM에서 함께 종양 편에 서는가?
+앞 Phase에서 두 프로그램이 완전히 분리된 집단이 아닐 수 있다는 단서가 있었다. ISG15 TAM 세포의 약 80%는 저자 라벨상 C1QC 계열(tMac3/tMac8)에서 왔고(Phase 2a), 공간에서도 C1QC TAM과 부분적으로만 분리되었다(Phase 3). Phase 2c가 샘플 단위, Phase 3이 spot 단위로 TAM을 봤다면, Phase 4는 세포 하나 단위로 내려가 같은 TAM 안에서 두 프로그램의 관계를 본다.
 
 **가설 (결과 확인 전 작성)**
-- **H1**: C1q ~ IFN-I은 음의 상관. C1q가 1형 IFN 생산을 억제한다는 보고(Lood et al., 2009; Son et al., 2015)에 근거하나, 근거는 pDC의 IFN 생산이고 본 분석은 TAM의 IFN 반응이라 간접 예측이다.
-- **H2 (탐색)**: C1q ~ IFN-II는 방향을 예측하지 않는다. 상반된 보고가 공존한다(Eddens et al., 2024; Ling et al., 2018).
+- H1: TAM 내부에서 C1q 프로그램과 IFN-I 프로그램은 음의 상관을 보인다.
+  - C1q는 1형 IFN 생산을 억제할 수 있다 (Lood 2009; Son 2015).
+  - 단, 근거는 pDC의 IFN *생산* 억제이고 본 분석은 TAM의 IFN *반응*을 측정하므로 간접 예측이다.
+- H2 (탐색적): C1q 프로그램과 IFN-II 프로그램의 관계는 방향을 사전에 예측하지 않는다.
+  - C1q가 CD8⁺ T 세포의 IFN-γ를 증가시킨다는 보고(Eddens 2024)와 억제한다는 보고(Ling 2018)가 공존하며, 둘 다 감염·자가면역 모델이다.
 
-## Phase 4a. Gene set 정의와 점수화
-- **검출 규칙**: 대조 유전자로 이 데이터의 배경(TAM 내 CD3E/D 최대 0.8%)과 확실한 발현의 최소 수준(T cell의 CD3E 12.6%)을 먼저 확인하고, 대상 유전자를 보기 전에 기준을 정하였다. 작은 ISG15 TAM의 프로그램이 희석되지 않도록 subtype별로 적용하였다.
-- **C1q 세트**: C1QA/B/C. C2는 검출 기준은 통과했으나 사람 단핵구에서 IFN 유도 유전자이므로(Strunk et al., 1985; Lappin et al., 1990) 제외하였다. 포함하면 C1q ~ IFN 상관이 기계적으로 생길 수 있어 민감도 분석에서만 사용한다.
-- **IFN 세트**: MSigDB Hallmark IFN-α(65개), IFN-γ(140개)를 그대로 사용하였다(Liberzon et al., 2015; v2026.2.Hs). 두 세트의 차집합으로 1형/2형을 나누면 대표 1형 ISG(IFIT1 등)가 2형 전용으로 분류되는 등 생물학과 맞지 않아, 대신 부분상관으로 한쪽 영향을 통제한다.
-- **점수**: `score_genes`(Tirosh et al., 2016; `random_state = 42`). Phase 2 TAM 중 tumor, p2 제외 → 6명 / 3,612 cells.
-- **사전 확인과 그에 따른 결정**
-  - depth: IFN-γ 점수는 세포당 UMI와 ρ = 0.30–0.48로 함께 움직였고(저발현 유전자의 dropout), C1q는 |ρ| < 0.1이었다 → 모든 상관에서 depth를 통제한다.
-  - IFN-α ~ IFN-γ 분리 가능성(사전 기준 |ρ| > 0.7이면 분리 불가): C1QC 0.62 → H1·H2 따로 검정 / SPP1 0.74, ISG15 0.78 → IFN 한 축으로 합침. 총 4개 검정.
-  - 환자 × subtype 최소 세포 수 24개(p3 ISG15) → 세포 수 컷 대신 신뢰구간 표시와 세포 수 가중 분석으로 처리.
+## Phase 4a-1. gene set definition (C1q, IFN-I, IFN-II)
 
-상세 과정은 `phase4_complement_ifn/01_gene_set_definition.ipynb`, `02_program_scoring.ipynb` 참고.
+결과를 보기 전에 검출 기준과 세트 구성 규칙을 먼저 정했고, 정의 과정에서 발견한 문제에 따라 설계를 바꿨다.
 
-## Phase 4b. Subtype 내 C1q ~ IFN 상관
-subtype × 환자마다 Spearman 부분상관(depth 통제, C1QC는 다른 IFN 축도 통제)을 구하고, 환자별 ρ 6개로 Wilcoxon 부호순위 검정 → 4개 검정 BH 보정하였다.
+| 결정 | 근거 | 결과 |
+|---|---|---|
+| 검출 기준 | 대조군 유전자로 배경 수준 측정 (TAM 내 CD3E 최대 0.8%, T cell 내 CD3E 12.6%) | 0.8% 이하 제외 / 12.6% 이상 주 세트 |
+| C1q 세트 | 고전경로 유전자 중 C4는 미검출, C1R·C1S는 검출이 약하고 Hallmark IFN 세트에 포함, C2는 검출 통과했으나 사람 단핵구에서 IFN-γ·IFN-α로 유도됨 (Strunk 1985; Lappin 1990) | C1QA/B/C만 사용, C2는 민감도 |
+| 검출 판정 단위 | TAM 합친 기준은 ISG15 TAM(약 5%) 프로그램을 희석 (CXCL9: ISG15 TAM 54.6%, 합친 기준으로는 주 세트 미달) | subtype별 판정 (한 subtype이라도 통과하면 포함) |
+| IFN 1형/2형 분리 | Hallmark 차집합 결과 IFIT1은 2형 전용, ISG15·MX1은 공통으로 분류 → 생물학과 불일치 | 원 세트 + 부분상관으로 변경, 차집합은 민감도 |
 
-| 분석 | subtype | 환자 중앙값 ρ | 양의 방향 환자 | BH 유의 |
+## Phase 4a-2. program scoring
+
+4a-1에서 정한 세트로 TAM 세포마다 점수를 매기고, 점수를 03에서 믿고 써도 되는지 확인했다.
+
+**입력**
+- Phase 2 TAM 객체(`MAC_DEG_H5AD`, log1p, raw 41,861 genes), C1QC / SPP1 / ISG15-associated TAM만 사용
+- blood 샘플의 TAM 2개 제외, p2 제외(TAM 샘플당 8~9개) → 환자 6명(p1, p3–p7), 3,612 cells
+
+**점수화**: `sc.tl.score_genes` (Tirosh 2016), `use_raw=True`, `random_state=42`
+
+| 점수 | 세트 | 유전자 수 |
+|---|---|---|
+| `score_C1q` | C1QA/B/C | 3 |
+| `score_IFNa` | Hallmark IFN-α (주 세트) | 65 |
+| `score_IFNg` | Hallmark IFN-γ (주 세트) | 140 |
+| `score_IFN` | IFN-α ∪ IFN-γ (한 축) | 152 |
+
+**점수 확인**
+
+| 확인 | 결과 | 03에 미친 영향 |
+|---|---|---|
+| 범위 제한 (subtype 안 퍼짐, IQR) | C1q: C1QC 1.13, SPP1 **2.10**, ISG15 1.29 / IFN은 ISG15가 가장 넓음 | C1QC·ISG15는 C1q가 좁게 몰려 상관이 약하게 나올 수 있음. IFN 쪽은 포화 없음 |
+| depth (점수 ~ total_counts) | C1q \|ρ\| < 0.1 / IFN-α 최대 0.21 / IFN-γ 0.30~0.48 | 발현 낮은 유전자가 많은 IFN-γ 세트가 depth를 따라감 → 03에서 depth를 부분상관으로 항상 통제 |
+| IFN-α ~ IFN-γ 겹침 (depth 통제 부분상관, 기준 \|ρ\| > 0.7) | C1QC 0.618 / SPP1 0.740 / ISG15 0.780 | C1QC만 1형/2형 분리. SPP1·ISG15는 IFN 한 축으로 분석 |
+| 칸별 세포 수 | 최소 24 cells (ISG15 p3) | 최소 세포 수 기준 없이, 신뢰구간 표시 + 세포 수 가중으로 처리 |
+
+`score_IFN`은 152개 중 140개가 IFN-γ 세트라, SPP1·ISG15의 IFN 한 축 결과는 사실상 IFN-γ 성분 위주의 관계다.
+
+상세: `phase4_complement_ifn/02_program_scoring.ipynb`
+
+## Phase 4b. within-subtype correlation
+
+subtype × 환자 칸 안에서 C1q와 IFN의 Spearman 부분상관을 구하고, 환자를 1개 단위로 모아 검정했다.
+
+**설계 (결과 확인 전 작성)**
+- 통제: depth는 항상, C1QC는 다른 IFN 축도 통제
+- 환자 단위 요약: 환자별 ρ 6개의 중앙값, 양수/음수 환자 수
+- 검정: Wilcoxon 부호순위, 4개 검정 BH 보정 (기준 BH p < 0.05). 환자 6명이라 6명 전원이 같은 방향이어야 유의 가능
+
+**주 분석**
+
+| 분석 | subtype | 중앙값 ρ | 양수 환자 | p_BH |
 |---|---|---|---|---|
-| H1 (C1q ~ IFN-α \| IFN-γ) | C1QC | +0.11 | 4/6 | ✗ |
-| H2 (C1q ~ IFN-γ \| IFN-α) | C1QC | 0.00 | 3/6 | ✗ |
-| C1q ~ IFN | SPP1 | +0.14 | 4/6 | ✗ |
-| C1q ~ IFN | ISG15 | −0.06 | 2/6 | ✗ |
+| H1: C1q ~ IFN-α \| IFN-γ | C1QC | +0.111 | 4/6 | 0.875 |
+| H2: C1q ~ IFN-γ \| IFN-α | C1QC | +0.001 | 3/6 | 0.917 |
+| C1q ~ IFN (한 축) | SPP1 | +0.140 | 4/6 | 0.625 |
+| C1q ~ IFN (한 축) | ISG15 | −0.060 | 2/6 | 1.000 |
 
-- 4개 검정 모두 유의하지 않았다. **H1은 지지되지 않았고**, 방향도 예측(음)과 반대였다.
-- H1은 세포 수가 많은 환자끼리 신뢰구간이 0을 넘지 않는 **반대 방향**을 보였다(p3 음, p1·p7 양). 불확실해서가 아니라 환자마다 방향이 다르다.
-- ISG15만 음의 방향이었으나 세 subtype의 신뢰구간이 모두 겹쳐, ISG15가 다르다고 말할 수 없다.
-- **민감도**(Fisher z 메타분석(DerSimonian & Laird, 1986), C1q + C2, calling marker 제거, subtype별 검출 규칙, UCell(Andreatta & Carmona, 2021), 차집합 세트, 세트 크기 맞춤 1,000회): 결론이 유지되었다. 예외로 SPP1은 세포 수를 가중한 Fisher z(랜덤효과)에서만 양의 상관이 유의하였다(+0.13, 95% CI 0.06–0.20).
+4개 검정 중 유의한 것은 없었다. H1은 예측(음의 상관)과 반대 방향이었으나 유의하지 않았다.
 
-![C1q ~ IFN 환자별 forest plot (subtype별, IFN 한 축)](docs/figures/phase4_subtype_1axis.png)
-![C1QC TAM H1 / H2 forest plot](docs/figures/phase4_subtype_c1qc_h1h2.png)
+![C1QC TAM H1 / H2](docs/figures/phase4_subtype_c1qc_h1h2.png)
+*H1은 세포가 많은 환자들 사이에서 방향이 갈린다(p3 음, p1·p7 양). H2는 모든 환자가 0을 걸친다.*
 
-**결론**: 이 데이터(환자 6명, inDrop)로는 TAM 내부에서 C1q 프로그램과 IFN 프로그램 사이의 일관된 관계가 확인되지 않았다. SPP1 TAM의 약한 양의 관계는 검출력이 더 높은 분석에서만 나타나 후속 확인이 필요하다. 상세 과정은 `phase4_complement_ifn/03_within_subtype_correlation.ipynb` 참고.
+**민감도 분석** (판정 규칙: 부호와 유의 여부가 주 분석과 같으면 유지, 한 민감도에서만 다르면 주의, 같은 분석이 민감도 과반에서 유의하면 재검토)
 
-> **한계**
-> - **검출력**: 환자 6명 Wilcoxon의 최소 p는 0.031이며, 4개 검정 BH에서 하나가 유의하려면 최소 3개 검정이 동시에 6명 전원 같은 방향이어야 한다(1개만 그러면 보정 p = 0.125). 따라서 유의한 결과가 없다는 것은 효과가 없다는 뜻이 아니라, 이 설계로 검출하기 어려웠다는 뜻으로 함께 해석해야 한다.
-> - C1q 세트가 3개 유전자라 노이즈가 크고, C1QC·ISG15 TAM에서는 C1q가 대부분 높아 범위가 좁다.
-> - IFN-α 세트 65개 중 53개가 IFN-γ와 공통이라, 부분상관으로도 두 축의 고유 부분은 크지 않다.
-> - 세포 안의 공활성/배타성은 조절 관계나 인과를 뜻하지 않는다.
+| 분석 | Fisher z (세포 수 가중) | C1q+C2 | calling marker 제거 | B 규칙 | UCell | 차집합 | 크기 맞춤 (1,000회) | 종합 |
+|---|---|---|---|---|---|---|---|---|
+| H1 | 유지 | 유지 | 유지 | 유지 | 유지 | 유지 | 유지 (부호 100%, 유의 0%) | 유지 |
+| H2 | 주의 (부호) | 주의 (부호) | 유지 | 유지 | 유지 | 유지 | 유지 (유의 0%) | 유지 (부호 변경은 0 근처) |
+| SPP1 | **유의** (ρ 0.132, p_BH 0.002) | 유지 | 유지 (6/6 양수) | 유지 | 유지 (6/6 양수) | — | — | 주의 |
+| ISG15 | 유지 | 유지 | 유지 | 유지 | 유지 | — | — | 유지 |
+
+유의한 경우는 SPP1 Fisher z 1개뿐이라 재검토에 해당하지 않는다.
+
+**subtype 간 패턴 (IFN 한 축)**
+
+| subtype | 중앙값 ρ | Fisher z (RE) | 95% 신뢰구간 |
+|---|---|---|---|
+| C1QC | +0.037 | +0.048 | −0.020 ~ 0.115 |
+| SPP1 | +0.140 | +0.132 | 0.058 ~ 0.204 |
+| ISG15 | −0.060 | −0.042 | −0.168 ~ 0.085 |
+
+ISG15만 음의 방향이지만 세 subtype의 신뢰구간이 모두 겹친다. 미리 정한 규칙에 따라 ISG15가 다르다고 말하지 않는다. SPP1(C1q 퍼짐이 가장 넓음) > C1QC(C1q가 좁게 몰림)는 범위 제한 예상과 일관된다.
+
+![subtype 간 패턴: C1q ~ IFN (한 축)](docs/figures/phase4_subtype_1axis.png)
+*환자별 ρ(점, 크기 = 세포 수)와 95% 신뢰구간(가로선), 맨 아래 마름모는 Fisher z(RE)로 합친 값. 세로선은 0.*
+
+**결론**
+- 이 데이터(환자 6명, inDrop)로는 같은 TAM 안에서 C1q와 IFN 프로그램 사이의 일관된 관계가 보이지 않는다. H1(음의 상관)은 지지되지 않았다.
+- 두 가지 관찰이 남았다.
+  - **SPP1의 양의 경향**: 주 분석·모든 민감도에서 양의 방향을 유지했고, 세포 수 가중 시 0을 걸치지 않았다. SPP1은 범위 제한이 가장 적은 subtype이다. SPP1 TAM 안에서 C1q가 높은 세포일수록 IFN 반응도 높다는 것은, SPP1 TAM 안에 C1QC·ISG15 쪽 상태에 가까운 세포가 섞여 있을 가능성과 일관된다.
+  - **H1의 환자 간 방향 차이**: 세포가 많은 환자들은 신뢰구간이 좁은데도 방향이 갈렸다(p3 확실한 음, p1·p7 확실한 양). H1이 0이 된 것은 불확실성보다 환자 간 차이 때문이다.
+
+### 한계
+- **검출력**: 환자 6명 Wilcoxon의 최소 p는 0.031이며, 4개 검정 BH에서 하나가 유의하려면 최소 3개 검정이 동시에 6명 전원 같은 방향이어야 한다(1개만 그러면 보정 p = 0.125). 따라서 유의한 결과가 없다는 것은 효과가 없다는 뜻이 아니라 이 설계로 검출하기 어려웠다는 뜻으로 함께 해석해야 하며, subtype 간 차이를 가려낼 힘도 부족하다.
+- 상관은 인과도 순서도 아니다. mRNA는 단백질 양이나 보체 활성 자체가 아니다.
+- SPP1·ISG15는 IFN-α·IFN-γ가 분리되지 않아 1형/2형을 구분한 해석이 불가능하며, 한 축 점수는 IFN-γ 성분 위주다.
+- inDrop의 낮은 UMI로 IFN-γ 점수가 depth를 따라간다 (부분상관으로 통제).
+- 외부 IFN 세트(Hallmark)와 C2 판정 근거는 in vitro 자극 실험 기반이다. Interferome은 점검 중으로 사용하지 못했다.
+- SPP1 TAM의 대식세포+종양세포 doublet 가능성은 아직 확인하지 않았다 (확인 예정).
+
+### 다음 질문
+- SPP1 TAM은 독립된 집단인가, 여러 상태가 섞인 연속체인가? (doublet 확인 후)
+- H1의 환자 간 방향 차이는 무엇(미세환경, 병기 등)에 따라 갈리는가? 더 많은 환자가 있는 코호트에서 재현되는가?
+- C1q가 높은 TAM과 IFN 반응이 높은 TAM은 공간적으로 어디에 있는가? (Phase 3 Visium)
 
 ---
 
@@ -665,7 +737,9 @@ scRNA-seq-Cancer-Immunology-Analysis/
 ## Complement & interferon (Phase 4)
 - Lood C, et al. 2009 / Son M, et al. 2015 — C1q의 1형 IFN 억제 (H1 근거)
 - Eddens T, et al. 2024 / Ling GS, et al. 2018 — C1q와 IFN-γ의 상반된 보고 (H2 근거)
-- Strunk RC, et al. *J Biol Chem*. 1985 (PMID 2866182) / Lappin DF, et al. *Biochem J*. 1990 / Watanabe Y, et al. *Immunology*. 1995 (PMID 7832755) — 사람 단핵구에서 C2의 IFN 유도
+- Strunk RC, Cole FS, Perlmutter DH, Colten HR. γ-Interferon increases expression of class III complement genes C2 and factor B in human monocytes and in murine fibroblasts transfected with human C2 and factor B genes. *J Biol Chem*. 1985;260(28):15280–15285. (PMID 2866182)
+- Lappin DF, Birnie GD, Whaley K. Modulation by interferons of the expression of monocyte complement genes. *Biochem J*. 1990;268(2):387–392.
+- Watanabe Y, et al. *Immunology*. 1995. (PMID 7832755) — 사람 섬유아세포·단핵구에서 IFN-γ에 의한 C2 상향조절
 - Liberzon A, Birger C, Thorvaldsdóttir H, et al. The Molecular Signatures Database (MSigDB) hallmark gene set collection. *Cell Syst*. 2015;1(6):417–425.
 
 ## Methods & tools

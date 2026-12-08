@@ -23,6 +23,7 @@ FIG5B_REFERENCE_XLSX = XLSX_DIR / 'mmc4.xlsx'                           # Zilion
 
 MAC_SUB_H5AD = SAVE_DIR / 'GSE127465_mac_subtyped.h5ad'                 # 2a-1: Mac_like 재클러스터링 + 초기 tam_subtype (gene-set score)
 MAC_DEG_H5AD = SAVE_DIR / 'GSE127465_mac_phase2a_deg.h5ad'              # 2a-2: DEG 검증 후 tam_subtype_final 확정 ← Phase3 reference 입력
+MAC_DEG_REVISED_H5AD  = SAVE_DIR / 'GSE127465_mac_phase2a_deg_revised.h5ad'      # 2a-2: tam_subtype_final 확정 후 mixed cluster 이름 변경
 MAC_TME_H5AD = SAVE_DIR / 'GSE127465_mac_phase2a_tme.h5ad'              # 2a-3: sample별 TAM/TME composition 계산 결과
 
 
