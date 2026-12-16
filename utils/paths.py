@@ -85,6 +85,9 @@ P4_SENS_PER_PATIENT_CSV = P4_CSV_DIR / 'phase4_sensitivity_per_patient.csv'  # P
 P4_SENS_COMPARE_CSV = P4_CSV_DIR / 'phase4_sensitivity_compare.csv'      # Phase4 03-2: 민감도 vs 주 분석 비교 (중앙값 ρ, 부호, BH p)
 P4_SIZE_MATCH_CSV = P4_CSV_DIR / 'phase4_size_matched_random_IFNg.csv'   # Phase4 03-3: IFN-γ random size-matched sampling 결과
 
+P4_DOUBLET_CSV = P4_CSV_DIR / 'phase4_doublet_scores.csv'                # Phase4 04: 전체 세포 Scrublet 점수 (제거 없이 점수만)
+P4_DOUBLET_COMPARE_CSV = P4_CSV_DIR / 'phase4_doublet_compare.csv'       # Phase4 04: doublet 컷별 재분석 결과
+
 # ------------------------------------------------------------------------------
 
 # Docs / 결과물
