@@ -731,10 +731,10 @@ scRNA-seq-Cancer-Immunology-Analysis/
 - Zilionis R, Engblom C, Pfirschke C, et al. Single-cell transcriptomics of human and mouse lung cancers reveals conserved myeloid populations across individuals and species. *Immunity*. 2019;50(5):1317–1334. (GSE127465)
   - Phase 1 broad annotation: Figure 1E lineage marker / Mo/Mø/DC 재정제: Figure 5B reference state score
   - Phase 2a 저자 라벨 대조, Phase 3 비면역 라벨 복원: 저자 cell metadata
-- Nguyen TDT, Lee AJ, Park HJ, et al. Pan-cancer single-cell RNA sequencing analysis refines multi-origin monocyte and macrophage lineages. *Cancer Immunol Res*. 2026;14:350–366.
+- Nguyen TDT, Lee AJ, Park HJ, et al. Pan-cancer single-cell RNA sequencing analysis refines multi-origin monocyte and macrophage lineages. *Cancer Immunol Res*. 2026;14(2):350–366.
   - Supplementary Table S3: C1QC / SPP1 / ISG15 TAM marker set (Phase 2a), C1QC 상주 계열·FN1⁺/INHBA⁺ 보완 해석 (Phase 2b)
 - Cheng S, Li Z, Gao R, et al. A pan-cancer single-cell transcriptional atlas of tumor infiltrating myeloid cells. *Cell*. 2021;184(3):792–809. (GSE154763)
-- De Zuani M, et al. Single-cell and spatial transcriptomics analysis of non-small cell lung cancer. *Nat Commun*. 2024. (E-MTAB-13530)
+- De Zuani M, Xue H, Park JS, et al. Single-cell and spatial transcriptomics analysis of non-small cell lung cancer. *Nat Commun*. 2024;15:4388. (E-MTAB-13530)
   - Visium spot QC(total UMI > 800), cell2location 파이프라인 참조
 
 ## TAM biology
@@ -743,11 +743,13 @@ scRNA-seq-Cancer-Immunology-Analysis/
 - Travaglini KJ, Nabhan AN, Penland L, et al. A molecular cell atlas of the human lung from single-cell RNA sequencing. *Nature*. 2020;587:619–625.
 
 ## Complement & interferon (Phase 4)
-- Lood C, et al. 2009 / Son M, et al. 2015 — C1q의 1형 IFN 억제 (H1 근거)
-- Eddens T, et al. 2024 / Ling GS, et al. 2018 — C1q와 IFN-γ의 상반된 보고 (H2 근거)
+- Lood C, Gullstrand B, Truedsson L, et al. C1q inhibits immune complex-induced interferon-alpha production in plasmacytoid dendritic cells: a novel link between C1q deficiency and systemic lupus erythematosus pathogenesis. *Arthritis Rheum*. 2009;60(10):3081–3090. — C1q의 1형 IFN 억제 (H1 근거)
+- Son M, Diamond B, Santiago-Schwarz F. Fundamental role of C1q in autoimmunity and inflammation. *Immunol Res*. 2015;63(1–3):101–106. — C1q의 면역 억제 기능 리뷰 (H1 근거)
+- Eddens T, Parks OB, Lou D, et al. Monocyte production of C1q potentiates CD8⁺ T-cell function following respiratory viral infection. *Am J Respir Cell Mol Biol*. 2024;71(3):294–306. — C1q와 CD8⁺ T 세포 IFN-γ (H2 근거)
+- Ling GS, Crawford G, Buang N, et al. C1q restrains autoimmunity and viral infection by regulating CD8⁺ T cell metabolism. *Science*. 2018;360(6388):558–563. — 반대 방향의 보고 (H2 근거)
 - Strunk RC, Cole FS, Perlmutter DH, Colten HR. γ-Interferon increases expression of class III complement genes C2 and factor B in human monocytes and in murine fibroblasts transfected with human C2 and factor B genes. *J Biol Chem*. 1985;260(28):15280–15285. (PMID 2866182)
 - Lappin DF, Birnie GD, Whaley K. Modulation by interferons of the expression of monocyte complement genes. *Biochem J*. 1990;268(2):387–392.
-- Watanabe Y, et al. *Immunology*. 1995. (PMID 7832755) — 사람 섬유아세포·단핵구에서 IFN-γ에 의한 C2 상향조절
+- Watanabe I, Horiuchi T, Fujita S. Role of protein kinase C activation in synthesis of complement components C2 and factor B in interferon-gamma-stimulated human fibroblasts, glioblastoma cell line A172 and monocytes. *Biochem J*. 1995;305(Pt 2):425–431. (PMID 7832755) — 사람 섬유아세포·단핵구에서 IFN-γ에 의한 C2 상향조절
 - Liberzon A, Birger C, Thorvaldsdóttir H, et al. The Molecular Signatures Database (MSigDB) hallmark gene set collection. *Cell Syst*. 2015;1(6):417–425.
 
 ## Methods & tools
