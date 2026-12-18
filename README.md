@@ -539,7 +539,7 @@ ISG15만 음의 방향이지만 세 subtype의 신뢰구간이 모두 겹친다.
 **결론**
 - 이 데이터(환자 6명, inDrop)로는 같은 TAM 안에서 C1q와 IFN 프로그램 사이의 유의하고 일관된 상관이 관찰되지 않았다(SPP1만 Fisher z 합산 신뢰구간이 0을 걸치지 않으나, 환자 단위 주 분석에서는 유의하지 않았다). H1(음의 상관)은 지지되지 않았다.
 - 두 가지 관찰이 남았다.
-  - **SPP1의 양의 경향**: 주 분석·모든 민감도에서 양의 방향을 유지했고, 세포 수 가중 시 0을 걸치지 않았다. SPP1은 범위 제한이 가장 적은 subtype이다. SPP1 TAM 안에서 C1q가 높은 세포일수록 IFN 반응도 높다는 것은, SPP1 TAM 안에 C1QC·ISG15 쪽 상태에 가까운 세포가 섞여 있을 가능성과 일관된다.
+  - **SPP1의 양의 경향**: 주 분석·모든 민감도에서 양의 방향을 유지했고, 세포 수 가중 시 0을 걸치지 않았다. SPP1은 범위 제한이 가장 적은 subtype이다. SPP1 TAM 안에서 C1q가 높은 세포일수록 IFN 반응도 높다는 것은, SPP1 TAM 안에 C1QC·ISG15 쪽 상태에 가까운 세포가 섞여 있을 가능성과 일관된다. 다만 4c에서 이 경향이 세포 구성에 민감한 것이 확인되어, 더 큰 코호트에서 재현이 필요하다.
   - **H1의 환자 간 방향 차이**: 세포가 많은 환자들은 신뢰구간이 좁은데도 방향이 갈렸다(p3 확실한 음, p1·p7 확실한 양). H1이 0이 된 것은 불확실성보다 환자 간 차이 때문이다.
 
 ### 한계
@@ -549,12 +549,35 @@ ISG15만 음의 방향이지만 세 subtype의 신뢰구간이 모두 겹친다.
 - SPP1·ISG15는 IFN-α·IFN-γ가 분리되지 않아 1형/2형을 구분한 해석이 불가능하며, 한 축 점수는 IFN-γ 성분 위주다.
 - inDrop의 낮은 UMI로 IFN-γ 점수가 depth를 따라간다 (부분상관으로 통제).
 - 외부 IFN 세트(Hallmark)와 C2 판정 근거는 in vitro 자극 실험 기반이다. Interferome은 점검 중으로 사용하지 못했다.
-- SPP1 TAM의 대식세포+종양세포 doublet 가능성은 아직 확인하지 않았다 (확인 예정).
+- SPP1 양의 경향은 세포 구성에 민감하다. doublet 점수 상위 세포를 제외하면 중앙값이 0.140 → 0.053으로 줄어든다(4c). doublet으로 설명된다는 근거는 찾지 못했으나(점수 통제 시 0.123 유지, 제외된 세포 자체의 상관이 더 낮음), 경향이 견고하다고 보기는 어렵다.
 
 ### 다음 질문
-- SPP1 TAM은 독립된 집단인가, 여러 상태가 섞인 연속체인가? (doublet 확인 후)
+- SPP1 TAM은 독립된 집단인가, 여러 상태가 섞인 연속체인가?
 - H1의 환자 간 방향 차이는 무엇(미세환경, 병기 등)에 따라 갈리는가? 더 많은 환자가 있는 코호트에서 재현되는가?
 - C1q가 높은 TAM과 IFN 반응이 높은 TAM은 공간적으로 어디에 있는가? (Phase 3 Visium)
+  - 단, Visium spot에는 여러 세포가 섞여 있어 spot 수준의 두 프로그램 상관은 "같은 세포에서 켜지는가"를 답하지 못한다. Phase 4가 샘플 → spot → 세포로 층위를 좁혀온 흐름과도 어긋나므로, 세포 수준 해상도를 가진 공간 데이터(Xenium, CosMx 등)가 필요하다고 보고 이번 Phase에서는 수행하지 않았다.
+- ISG15 TAM의 IFN 반응은 면역자극 쪽인가 저항 쪽인가? (Benci 2019의 IFNG.GS vs ISG.RS — 261 cells로는 더 쪼개기 어려워 향후 과제로 둔다)
+
+## Phase 4c. doublet 민감도
+
+4b에서 유일하게 방향이 일관됐던 SPP1의 양의 경향이 doublet 때문인지 확인했다. SPP1은 종양세포도 발현하므로 대식세포+종양세포 doublet이 SPP1 TAM으로 분류됐을 수 있고, doublet은 유전자가 전반적으로 많이 검출되어 C1q·IFN 점수를 함께 끌어올릴 수 있다.
+
+전체 44,860 cells에 Scrublet 점수를 계산해(제거 없이) TAM에 붙인 뒤, 제외와 통제 두 방식으로 4b를 다시 돌렸다.
+
+| 확인 | 결과 |
+|---|---|
+| subtype별 doublet 점수 중앙값 | C1QC 0.049 < ISG15 0.061 < SPP1 0.062 (예상과 일관, 예측 비율은 모두 0.4% 미만) |
+| 점수 상위 제외 (5 / 10 / 20%) | SPP1만 단조 감소 0.140 → 0.118 → 0.077 → 0.053. H1은 0.109~0.119로 불변 |
+| doublet 점수를 통제 변수로 (세포 유지) | SPP1 0.123으로 유지 (p_BH 0.417) |
+| 제외된 세포 vs 남은 세포 | 상위 20% 세포 0.189 (n=364) < 나머지 0.288 (n=981), 환자 섞은 참고 수치 |
+
+어느 방식에서도 BH 보정 후 유의한 결과는 없어 4b 결론은 유지된다. SPP1 양의 경향이 doublet으로 설명된다는 근거는 찾지 못했다(세포를 빼면 줄지만, doublet 점수를 통제하면 유지되고 제외된 세포 자체의 상관이 더 낮다). 다만 세포 제외 방식에서 중앙값이 1/3로 줄어드는 만큼, 이 경향은 세포 구성에 민감하다.
+
+> **한계**
+> - inDrop 저UMI로 doublet 점수가 눌려(예측 비율 0.41%) Scrublet 예측 기준은 사실상 작동하지 않았다. 점수 상위 백분위 컷도 doublet만이 아니라 검출 유전자 수 등 다른 성질을 함께 반영할 수 있다.
+> - 4b의 다른 민감도와 달리 판정 규칙을 결과 확인 전에 확정하지 않았다. 위 해석은 여러 방식의 결과를 함께 본 사후 판단이다.
+
+상세: `phase4_complement_ifn/04_doublet_sensitivity.ipynb`
 
 ---
 
@@ -623,7 +646,7 @@ ISG15만 음의 방향이지만 세 subtype의 신뢰구간이 모두 겹친다.
 | 4 | `phase3_project/02_cell2location_deconvolution.ipynb` (유전자 필터 확인) | cell2loc |
 | 5 | `Step A - reference_ML (Regression Model).ipynb` → `Step B - cell2location_spatial_mapping (Cell2location Model).ipynb` | Google Colab (GPU) |
 | 6 | `phase3_project/03_niche_analysis.ipynb` (`03b_overlay_cell2location.ipynb`는 cell2loc 환경에서 겹침 지도 생성) | spatial |
-| 7 | `phase4_complement_ifn/01_gene_set_definition.ipynb` → `02_program_scoring.ipynb` → `03_within_subtype_correlation.ipynb` | spatial |
+| 7 | `phase4_complement_ifn/01_gene_set_definition.ipynb` → `02_program_scoring.ipynb` → `03_within_subtype_correlation.ipynb` → `04_doublet_sensitivity.ipynb` | spatial |
 
 ---
 
