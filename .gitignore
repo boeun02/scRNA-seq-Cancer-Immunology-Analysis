@@ -26,6 +26,7 @@ dataset/
 # *.csv
 *.h5ad
 *.xlsx
+*.xlsb
 
 # Files
 bak/
