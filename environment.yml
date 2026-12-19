@@ -32,6 +32,8 @@ dependencies:
     - upsetplot
     - openpyxl
     - squidpy
+    - statmodels
+    - pyucell
 
 # mac version
 # name: spatial
@@ -74,3 +76,5 @@ dependencies:
 #       - scikit-misc 
 #       - openpyxl
 #       - squidpy
+#       - statmodels
+#       - pyucell
